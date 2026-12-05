@@ -7044,7 +7044,11 @@
     "filingDate": "2025-10-28",
     "accessionNumber": "0001628280-25-046844",
     "secUrl": "https://www.sec.gov/Archives/edgar/data/1664703/000162828025046844/be-20250930.htm",
-    "form": "10-Q"
+    "form": "10-Q",
+    "metricNote": {
+      "en": "The earnings release, the visible Form 10-Q statement and the 2026 comparative report a GAAP diluted loss of $0.10 per share. The original 10-Q’s XBRL data show a loss of $100 per share because of a scaling discrepancy.",
+      "zh-TW": "業績公告、10-Q 正文與 2026 年同期比較均列示 GAAP 稀釋每股虧損 0.10 美元。原始 10-Q 的 XBRL 資料有倍率差異，顯示為每股虧損 100 美元。"
+    }
   },
   {
     "date": "2026-11-06",
@@ -28574,7 +28578,11 @@
     "epsSourceUrl": "https://www.sec.gov/Archives/edgar/data/47217/000004721726000054/hp103126exhibit991q426.htm",
     "verifiedAt": "2026-11-25",
     "releaseAccession": "0000047217-26-000054",
-    "releaseFilingDate": "2026-11-24"
+    "releaseFilingDate": "2026-11-24",
+    "form": "10-K",
+    "accessionNumber": "0000047217-26-000057",
+    "filingDate": "2026-12-04",
+    "secUrl": "https://www.sec.gov/Archives/edgar/data/47217/000004721726000057/hpq-20261031.htm"
   },
   {
     "date": "2026-08-26",
@@ -34726,7 +34734,11 @@
     "accessionNumber": "0000202058-26-000015",
     "ticker": "LHX",
     "epsSourceUrl": "https://www.sec.gov/Archives/edgar/data/202058/000020205826000008/exhibit991q4cy25earnings.htm",
-    "revenueSourceUrl": "https://www.sec.gov/Archives/edgar/data/202058/000020205826000008/exhibit991q4cy25earnings.htm"
+    "revenueSourceUrl": "https://www.sec.gov/Archives/edgar/data/202058/000020205826000008/exhibit991q4cy25earnings.htm",
+    "metricNote": {
+      "en": "The earnings release reports fourth-quarter revenue of $5.648 billion. The SEC structured data attach the full-year revenue of $21.865 billion to the fourth-quarter dates in a fact from the annual report.",
+      "zh-TW": "業績公告列示第四季營收 56.48 億美元。SEC 結構化資料中的一筆年報數值把全年營收 218.65 億美元標在第四季期間。"
+    }
   },
   {
     "date": "2025-10-30",
@@ -42066,7 +42078,11 @@
     "epsSourceUrl": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000088/supplementalfinancialinfor.htm",
     "periodStart": "2026-07-27",
     "releaseAccession": "0001045810-26-000088",
-    "releaseFilingDate": "2026-11-17"
+    "releaseFilingDate": "2026-11-17",
+    "metricNote": {
+      "en": "NVIDIA’s December 4, 2026 late-filing notice (Form NT 10-Q, 0001045810-26-000095) says it needs additional time to complete the quarter’s Form 10-Q after identifying material weaknesses in internal control over financial reporting. The notice refers readers to the November 17 Form 8-K supplements for the quarterly results, which are the sources of the figures shown here.",
+      "zh-TW": "NVIDIA 於 2026 年 12 月 4 日提交延遲申報通知（NT 10-Q，0001045810-26-000095），表示發現財務報告內部控制有重大缺失，需要更多時間完成季報。通知引用 11 月 17 日的 8-K 附表說明季度業績，本筆數字採用該附表。"
+    }
   },
   {
     "ticker": "NVDA",
@@ -57939,14 +57955,18 @@
     "currency": "USD",
     "periodScope": "quarter",
     "releaseSourceUrl": "https://www.sec.gov/Archives/edgar/data/1393052/000139305226000046/veev-20261031xex991.htm",
-    "metricSourceUrl": "https://www.sec.gov/Archives/edgar/data/1393052/000139305226000046/veev-20261031xex991.htm",
+    "metricSourceUrl": "https://www.sec.gov/Archives/edgar/data/1393052/000139305226000050/veev-20261031.htm",
     "verifiedAt": "2026-12-03",
     "releaseFilingDate": "2026-12-03",
     "releaseAccession": "0001393052-26-000046",
     "ticker": "VEEV",
-    "epsSourceUrl": "https://www.sec.gov/Archives/edgar/data/1393052/000139305226000046/veev-20261031xex991.htm",
-    "revenueSourceUrl": "https://www.sec.gov/Archives/edgar/data/1393052/000139305226000046/veev-20261031xex991.htm",
-    "periodStart": "2026-08-01"
+    "epsSourceUrl": "https://www.sec.gov/Archives/edgar/data/1393052/000139305226000050/veev-20261031.htm",
+    "revenueSourceUrl": "https://www.sec.gov/Archives/edgar/data/1393052/000139305226000050/veev-20261031.htm",
+    "periodStart": "2026-08-01",
+    "form": "10-Q",
+    "accessionNumber": "0001393052-26-000050",
+    "filingDate": "2026-12-04",
+    "secUrl": "https://www.sec.gov/Archives/edgar/data/1393052/000139305226000050/veev-20261031.htm"
   },
   {
     "date": "2026-08-26",
