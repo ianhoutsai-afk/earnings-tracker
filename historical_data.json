@@ -2455,14 +2455,18 @@
       "secUrl": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000084/goog-20260930.htm",
       "form": "10-Q",
       "epsSourceUrl": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000084/goog-20260930.htm",
-      "revenueSourceUrl": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000084/goog-20260930.htm"
+      "revenueSourceUrl": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000084/goog-20260930.htm",
+      "metricNote": {
+        "en": "GAAP diluted EPS is for Alphabet Class A common stock (GOOGL), as reported in the Form 10-Q earnings-per-share note.",
+        "zh-TW": "GAAP 稀釋 EPS 採用 10-Q 每股盈餘附註所列 Alphabet A 類普通股（GOOGL）數字。"
+      }
     },
     {
       "date": "2026-07-22",
       "quarter": "2026 Q2",
       "periodEnd": "2026-06-30",
       "periodScope": "quarter",
-      "eps_reported": "$9.11",
+      "eps_reported": "$9.12",
       "revenue_reported": "$119.80B",
       "epsBasis": "GAAP diluted",
       "currency": "USD",
@@ -2471,8 +2475,8 @@
       "verifiedAt": "2026-11-26",
       "verificationStatus": "official_verified",
       "metricNote": {
-        "en": "GAAP EPS includes $99.031 billion of net gains on equity securities. Of that, $98.753 billion was unrealized. Other income and expense, net totaled about $98.0 billion.",
-        "zh-TW": "GAAP EPS 包含 990.31 億美元股權證券淨收益，其中 987.53 億美元為未實現收益。其他收入及費用淨額約為 980 億美元。"
+        "en": "GAAP diluted EPS is for Alphabet Class A common stock (GOOGL), as reported in the Form 10-Q earnings-per-share note. GAAP EPS includes $99.031 billion of net gains on equity securities. Of that, $98.753 billion was unrealized. Other income and expense, net totaled about $98.0 billion.",
+        "zh-TW": "GAAP 稀釋 EPS 採用 10-Q 每股盈餘附註所列 Alphabet A 類普通股（GOOGL）數字。 GAAP EPS 包含 990.31 億美元股權證券淨收益，其中 987.53 億美元為未實現收益。其他收入及費用淨額約為 980 億美元。"
       },
       "epsSourceUrl": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000071/goog-20260630.htm",
       "revenueSourceUrl": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000071/goog-20260630.htm",
@@ -2489,7 +2493,7 @@
     {
       "date": "2026-04-29",
       "quarter": "2026 Q1",
-      "eps_reported": "$5.11",
+      "eps_reported": "$5.12",
       "revenue_reported": "$109.90B",
       "secUrl": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000048/goog-20260331.htm",
       "form": "10-Q",
@@ -2509,7 +2513,11 @@
       "epsSourceUrl": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000048/goog-20260331.htm",
       "revenueSourceUrl": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000048/goog-20260331.htm",
       "fiscalYear": 2026,
-      "fiscalQuarter": 1
+      "fiscalQuarter": 1,
+      "metricNote": {
+        "en": "GAAP diluted EPS is for Alphabet Class A common stock (GOOGL), as reported in the Form 10-Q earnings-per-share note.",
+        "zh-TW": "GAAP 稀釋 EPS 採用 10-Q 每股盈餘附註所列 Alphabet A 類普通股（GOOGL）數字。"
+      }
     },
     {
       "date": "2026-02-04",
@@ -2534,7 +2542,11 @@
       "fiscalQuarter": 4,
       "revenueSourceUrl": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000012/googexhibit991q42025.htm",
       "epsSourceUrl": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000012/googexhibit991q42025.htm",
-      "periodStart": "2025-10-01"
+      "periodStart": "2025-10-01",
+      "metricNote": {
+        "en": "Fourth-quarter EPS uses the consolidated GAAP diluted EPS of $2.82 disclosed in Alphabet’s earnings release.",
+        "zh-TW": "第四季採用 Alphabet 業績公告列示的合併 GAAP 稀釋 EPS 2.82 美元。"
+      }
     },
     {
       "date": "2025-10-29",
@@ -2559,7 +2571,11 @@
       "epsSourceUrl": "https://www.sec.gov/Archives/edgar/data/1652044/000165204425000091/goog-20250930.htm",
       "revenueSourceUrl": "https://www.sec.gov/Archives/edgar/data/1652044/000165204425000091/goog-20250930.htm",
       "fiscalYear": 2025,
-      "fiscalQuarter": 3
+      "fiscalQuarter": 3,
+      "metricNote": {
+        "en": "GAAP diluted EPS is for Alphabet Class A common stock (GOOGL), as reported in the Form 10-Q earnings-per-share note.",
+        "zh-TW": "GAAP 稀釋 EPS 採用 10-Q 每股盈餘附註所列 Alphabet A 類普通股（GOOGL）數字。"
+      }
     }
   ],
   "GOOG": [
@@ -2568,7 +2584,7 @@
       "quarter": "2026 Q3",
       "periodEnd": "2026-09-30",
       "periodScope": "quarter",
-      "eps_reported": "$2.12",
+      "eps_reported": "$2.11",
       "revenue_reported": "$127.58B",
       "epsBasis": "GAAP diluted",
       "currency": "USD",
@@ -2586,7 +2602,11 @@
       "secUrl": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000084/goog-20260930.htm",
       "form": "10-Q",
       "epsSourceUrl": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000084/goog-20260930.htm",
-      "revenueSourceUrl": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000084/goog-20260930.htm"
+      "revenueSourceUrl": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000084/goog-20260930.htm",
+      "metricNote": {
+        "en": "GAAP diluted EPS is for Alphabet Class C common stock (GOOG), as reported in the Form 10-Q earnings-per-share note.",
+        "zh-TW": "GAAP 稀釋 EPS 採用 10-Q 每股盈餘附註所列 Alphabet C 類普通股（GOOG）數字。"
+      }
     },
     {
       "date": "2026-07-22",
@@ -2602,8 +2622,8 @@
       "verifiedAt": "2026-11-26",
       "verificationStatus": "official_verified",
       "metricNote": {
-        "en": "GAAP EPS includes $99.031 billion of net gains on equity securities. Of that, $98.753 billion was unrealized. Other income and expense, net totaled about $98.0 billion.",
-        "zh-TW": "GAAP EPS 包含 990.31 億美元股權證券淨收益，其中 987.53 億美元為未實現收益。其他收入及費用淨額約為 980 億美元。"
+        "en": "GAAP diluted EPS is for Alphabet Class C common stock (GOOG), as reported in the Form 10-Q earnings-per-share note. GAAP EPS includes $99.031 billion of net gains on equity securities. Of that, $98.753 billion was unrealized. Other income and expense, net totaled about $98.0 billion.",
+        "zh-TW": "GAAP 稀釋 EPS 採用 10-Q 每股盈餘附註所列 Alphabet C 類普通股（GOOG）數字。 GAAP EPS 包含 990.31 億美元股權證券淨收益，其中 987.53 億美元為未實現收益。其他收入及費用淨額約為 980 億美元。"
       },
       "epsSourceUrl": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000071/goog-20260630.htm",
       "revenueSourceUrl": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000071/goog-20260630.htm",
@@ -2640,7 +2660,11 @@
       "epsSourceUrl": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000048/goog-20260331.htm",
       "revenueSourceUrl": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000048/goog-20260331.htm",
       "fiscalYear": 2026,
-      "fiscalQuarter": 1
+      "fiscalQuarter": 1,
+      "metricNote": {
+        "en": "GAAP diluted EPS is for Alphabet Class C common stock (GOOG), as reported in the Form 10-Q earnings-per-share note.",
+        "zh-TW": "GAAP 稀釋 EPS 採用 10-Q 每股盈餘附註所列 Alphabet C 類普通股（GOOG）數字。"
+      }
     },
     {
       "date": "2026-02-04",
@@ -2665,12 +2689,16 @@
       "fiscalQuarter": 4,
       "revenueSourceUrl": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000012/googexhibit991q42025.htm",
       "epsSourceUrl": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000012/googexhibit991q42025.htm",
-      "periodStart": "2025-10-01"
+      "periodStart": "2025-10-01",
+      "metricNote": {
+        "en": "Fourth-quarter EPS uses the consolidated GAAP diluted EPS of $2.82 disclosed in Alphabet’s earnings release.",
+        "zh-TW": "第四季採用 Alphabet 業績公告列示的合併 GAAP 稀釋 EPS 2.82 美元。"
+      }
     },
     {
       "date": "2025-10-29",
       "quarter": "2025 Q3",
-      "eps_reported": "$2.87",
+      "eps_reported": "$2.86",
       "revenue_reported": "$102.35B",
       "secUrl": "https://www.sec.gov/Archives/edgar/data/1652044/000165204425000091/goog-20250930.htm",
       "form": "10-Q",
@@ -2690,7 +2718,11 @@
       "epsSourceUrl": "https://www.sec.gov/Archives/edgar/data/1652044/000165204425000091/goog-20250930.htm",
       "revenueSourceUrl": "https://www.sec.gov/Archives/edgar/data/1652044/000165204425000091/goog-20250930.htm",
       "fiscalYear": 2025,
-      "fiscalQuarter": 3
+      "fiscalQuarter": 3,
+      "metricNote": {
+        "en": "GAAP diluted EPS is for Alphabet Class C common stock (GOOG), as reported in the Form 10-Q earnings-per-share note.",
+        "zh-TW": "GAAP 稀釋 EPS 採用 10-Q 每股盈餘附註所列 Alphabet C 類普通股（GOOG）數字。"
+      }
     }
   ],
   "MO": [
