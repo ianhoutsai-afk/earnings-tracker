@@ -1638,18 +1638,22 @@
     "filingDate": "2026-02-12",
     "form": "10-K",
     "revenue": 5314000000,
-    "epsGaapDiluted": 1.09,
+    "epsGaapDiluted": 1.08,
     "currency": "USD",
     "periodScope": "quarter",
     "metricSourceUrl": "https://www.sec.gov/Archives/edgar/data/4904/000000490426000013/aep-20251231.htm",
     "releaseSourceUrl": "https://www.sec.gov/Archives/edgar/data/4904/000000490426000011/a4q20258kpressreleaseex991.htm",
     "fiscalYear": 2025,
     "fiscalQuarter": 4,
-    "verifiedAt": "2026-12-09",
+    "verifiedAt": "2026-12-11",
     "revenueSourceUrl": "https://www.sec.gov/Archives/edgar/data/4904/000000490426000011/a4q20258kpressreleaseex991.htm",
-    "epsSourceUrl": "https://www.sec.gov/Archives/edgar/data/4904/000000490426000011/a4q20258kpressreleaseex991.htm",
+    "epsSourceUrl": "https://www.sec.gov/Archives/edgar/data/4904/000000490426000013/aep-20251231.htm",
     "epsBasis": "GAAP diluted",
-    "periodStart": "2025-10-01"
+    "periodStart": "2025-10-01",
+    "metricNote": {
+      "en": "The Q4 release uses basic shares for its $1.09 EPS. Diluted EPS of $1.08 is calculated from $582 million of earnings available to common shareholders and approximately 540.766 million diluted shares. The 2025 Form 10-K and September Form 10-Q imply 535.572 million basic shares for the quarter by day weighting. Four times the annual average incremental shares less three times the nine-month average adds 5.194 million dilutive shares.",
+      "zh-TW": "第四季公告的 1.09 美元採用基本股數。以歸屬普通股股東的盈餘 5.82 億美元及約 5.40766 億股稀釋股數，推算稀釋每股盈餘為 1.08 美元。依 2025 年 10-K 與 9 月 10-Q 的加權平均股數，按天數回推本季基本股數約 5.35572 億股。全年平均增額股數乘以 4，扣除前九個月平均增額股數乘以 3，得出本季稀釋增額約 519.4 萬股。"
+    }
   },
   {
     "ticker": "AEP",
@@ -2908,7 +2912,15 @@
     "ticker": "AMAT",
     "epsSourceUrl": "https://www.sec.gov/Archives/edgar/data/6951/000162828026073360/exhibit991q42026earningsre.htm",
     "revenueSourceUrl": "https://www.sec.gov/Archives/edgar/data/6951/000162828026073360/exhibit991q42026earningsre.htm",
-    "periodStart": "2026-07-27"
+    "periodStart": "2026-07-27",
+    "form": "10-K",
+    "filingDate": "2026-12-11",
+    "accessionNumber": "0001628280-26-078645",
+    "secUrl": "https://www.sec.gov/Archives/edgar/data/6951/000162828026078645/amat-20261025.htm",
+    "metricNote": {
+      "en": "Fourth-quarter revenue of $10.409 billion agrees with fiscal 2026 revenue of $34.446 billion in the Form 10-K less $24.037 billion for the first nine months. The quarterly diluted EPS of $3.40 comes from the income statement in the November 12 release.",
+      "zh-TW": "第四季營收 104.09 億美元，與 2026 財年 10-K 的全年營收 344.46 億美元扣除前九個月 240.37 億美元的結果相符。單季稀釋每股盈餘 3.40 美元取自 11 月 12 日業績公告的損益表。"
+    }
   },
   {
     "date": "2026-08-13",
@@ -33973,14 +33985,18 @@
     "currency": "USD",
     "periodScope": "quarter",
     "releaseSourceUrl": "https://www.sec.gov/Archives/edgar/data/56873/000110465926134087/tm2630942d1_ex99-1.htm",
-    "metricSourceUrl": "https://www.sec.gov/Archives/edgar/data/56873/000110465926134087/tm2630942d1_ex99-1.htm",
+    "metricSourceUrl": "https://www.sec.gov/Archives/edgar/data/56873/000110465926136547/kr-20261107x10q.htm",
     "verifiedAt": "2026-12-11",
     "releaseFilingDate": "2026-12-03",
     "releaseAccession": "0001104659-26-134087",
     "ticker": "KR",
-    "epsSourceUrl": "https://www.sec.gov/Archives/edgar/data/56873/000110465926134087/tm2630942d1_ex99-1.htm",
-    "revenueSourceUrl": "https://www.sec.gov/Archives/edgar/data/56873/000110465926134087/tm2630942d1_ex99-1.htm",
-    "periodStart": "2026-08-16"
+    "epsSourceUrl": "https://www.sec.gov/Archives/edgar/data/56873/000110465926136547/kr-20261107x10q.htm",
+    "revenueSourceUrl": "https://www.sec.gov/Archives/edgar/data/56873/000110465926136547/kr-20261107x10q.htm",
+    "periodStart": "2026-08-16",
+    "form": "10-Q",
+    "filingDate": "2026-12-11",
+    "accessionNumber": "0001104659-26-136547",
+    "secUrl": "https://www.sec.gov/Archives/edgar/data/56873/000110465926136547/kr-20261107x10q.htm"
   },
   {
     "date": "2026-09-11",
@@ -34899,7 +34915,7 @@
     "currency": "USD",
     "releaseSourceUrl": "https://www.sec.gov/Archives/edgar/data/1069202/000106920226000005/lii-20251231xexx991pressre.htm",
     "metricSourceUrl": "https://www.sec.gov/Archives/edgar/data/1069202/000106920226000028/lii-20251231.htm",
-    "verifiedAt": "2026-11-26",
+    "verifiedAt": "2026-12-11",
     "releaseFilingDate": "2026-01-28",
     "releaseAccession": "0001069202-26-000005",
     "secUrl": "https://www.sec.gov/Archives/edgar/data/1069202/000106920226000028/lii-20251231.htm",
@@ -34908,7 +34924,11 @@
     "accessionNumber": "0001069202-26-000028",
     "ticker": "LII",
     "epsSourceUrl": "https://www.sec.gov/Archives/edgar/data/1069202/000106920226000028/lii-20251231.htm",
-    "revenueSourceUrl": "https://www.sec.gov/Archives/edgar/data/1069202/000106920226000028/lii-20251231.htm"
+    "revenueSourceUrl": "https://www.sec.gov/Archives/edgar/data/1069202/000106920226000028/lii-20251231.htm",
+    "metricNote": {
+      "en": "Lennox changed its inventory accounting to FIFO in the fourth quarter and retrospectively revised earlier quarters. The December 2025 Form 10-K reports $4.07 diluted EPS under FIFO and shows $3.99 as the comparison under the former LIFO method.",
+      "zh-TW": "Lennox 於第四季改採先進先出法並追溯調整先前季度。2025 年 10-K 列報本季稀釋每股盈餘為 4.07 美元，同表的 3.99 美元為沿用原後進先出法的比較數字。"
+    }
   },
   {
     "date": "2025-10-22",
@@ -43953,14 +43973,18 @@
     "currency": "USD",
     "periodScope": "quarter",
     "releaseSourceUrl": "https://www.sec.gov/Archives/edgar/data/1474432/000147443226000110/everpure-ex991q3fy2027xpre.htm",
-    "metricSourceUrl": "https://www.sec.gov/Archives/edgar/data/1474432/000147443226000110/everpure-ex991q3fy2027xpre.htm",
-    "verifiedAt": "2026-11-26",
+    "metricSourceUrl": "https://www.sec.gov/Archives/edgar/data/1474432/000147443226000114/pstg-20261101.htm",
+    "verifiedAt": "2026-12-11",
     "ticker": "P",
-    "revenueSourceUrl": "https://www.sec.gov/Archives/edgar/data/1474432/000147443226000110/everpure-ex991q3fy2027xpre.htm",
+    "revenueSourceUrl": "https://www.sec.gov/Archives/edgar/data/1474432/000147443226000114/pstg-20261101.htm",
     "periodStart": "2026-08-03",
-    "epsSourceUrl": "https://www.sec.gov/Archives/edgar/data/1474432/000147443226000110/everpure-ex991q3fy2027xpre.htm",
+    "epsSourceUrl": "https://www.sec.gov/Archives/edgar/data/1474432/000147443226000114/pstg-20261101.htm",
     "releaseFilingDate": "2026-11-18",
-    "releaseAccession": "0001474432-26-000110"
+    "releaseAccession": "0001474432-26-000110",
+    "form": "10-Q",
+    "filingDate": "2026-12-09",
+    "accessionNumber": "0001474432-26-000114",
+    "secUrl": "https://www.sec.gov/Archives/edgar/data/1474432/000147443226000114/pstg-20261101.htm"
   },
   {
     "date": "2026-08-26",
