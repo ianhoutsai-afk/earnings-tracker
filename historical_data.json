@@ -43893,7 +43893,7 @@
       "currency": "USD",
       "releaseSourceUrl": "https://www.sec.gov/Archives/edgar/data/1013871/000101387126000022/nrgq32026ex991.htm",
       "metricSourceUrl": "https://www.sec.gov/Archives/edgar/data/1013871/000101387126000025/nrg-20260930.htm",
-      "verifiedAt": "2026-11-29",
+      "verifiedAt": "2026-12-11",
       "verificationStatus": "official_verified",
       "releaseFilingDate": "2026-11-09",
       "releaseAccession": "0001013871-26-000022",
@@ -43918,7 +43918,7 @@
       "currency": "USD",
       "releaseSourceUrl": "https://www.sec.gov/Archives/edgar/data/1013871/000101387126000018/nrgq22026ex991.htm",
       "metricSourceUrl": "https://www.sec.gov/Archives/edgar/data/1013871/000101387126000020/nrg-20260630.htm",
-      "verifiedAt": "2026-11-29",
+      "verifiedAt": "2026-12-11",
       "verificationStatus": "official_verified",
       "periodStart": "2026-04-01",
       "filingDate": "2026-08-04",
@@ -43946,7 +43946,7 @@
       "currency": "USD",
       "releaseSourceUrl": "https://www.sec.gov/Archives/edgar/data/1013871/000101387126000010/nrgq12026ex991.htm",
       "metricSourceUrl": "https://www.sec.gov/Archives/edgar/data/1013871/000101387126000012/nrg-20260331.htm",
-      "verifiedAt": "2026-11-29",
+      "verifiedAt": "2026-12-11",
       "periodStart": "2026-01-01",
       "filingDate": "2026-05-06",
       "accessionNumber": "0001013871-26-000012",
@@ -43960,14 +43960,14 @@
     {
       "date": "2026-02-24",
       "quarter": "2025 Q4",
-      "eps_reported": "-",
+      "eps_reported": "$0.26",
       "revenue_reported": "$7.75B",
       "secUrl": "https://www.sec.gov/Archives/edgar/data/1013871/000101387126000004/nrg-20251231.htm",
       "form": "10-K",
       "verificationStatus": "official_verified",
       "periodEnd": "2025-12-31",
       "periodScope": "quarter",
-      "epsBasis": null,
+      "epsBasis": "GAAP diluted",
       "currency": "USD",
       "releaseSourceUrl": "https://www.sec.gov/Archives/edgar/data/1013871/000101387126000002/ex991-q42025.htm",
       "metricSourceUrl": "https://www.sec.gov/Archives/edgar/data/1013871/000101387126000002/ex991-q42025.htm",
@@ -43981,9 +43981,10 @@
       "revenueSourceUrl": "https://www.sec.gov/Archives/edgar/data/1013871/000101387126000002/ex991-q42025.htm",
       "periodStart": "2025-10-01",
       "metricNote": {
-        "en": "The fourth-quarter earnings release reports GAAP basic EPS of $0.26 on about 192 million basic weighted-average shares. The 2025 Form 10-K reports full-year diluted EPS of $4.01, and the September Form 10-Q reports nine-month diluted EPS of $3.72. The cumulative figures use different share counts. A separate fourth-quarter diluted value could not be confirmed. Quarter revenue of $7.753 billion agrees with full-year revenue of $30.713 billion less $22.960 billion for the first nine months.",
-        "zh-TW": "第四季公告列報 GAAP 基本 EPS 為 0.26 美元，基本加權平均股數約 1.92 億股。2025 年 10-K 列報全年稀釋 EPS 為 4.01 美元，9 月 10-Q 列報前九個月稀釋 EPS 為 3.72 美元。兩個累計數字採用不同股數，第四季稀釋 EPS 仍待確認。本季營收 77.53 億美元與全年 307.13 億美元扣除前九個月 229.60 億美元的結果相符。"
-      }
+        "en": "Appendix Table A-1 reports $50 million in net income available to common stockholders. The basic and diluted columns both show $0.26 before adjustments. Footnote 8 gives 192 million basic and 194 million diluted weighted-average shares for the fourth quarter. Revenue of $7.753 billion agrees with the annual total less the first nine months.",
+        "zh-TW": "附表 A-1 列示第四季歸屬普通股股東的淨利為 5,000 萬美元，調整前的基本及稀釋每股盈餘均為 0.26 美元。註 8 列示基本及稀釋加權平均股數分別為 1.92 億股及 1.94 億股。第四季營收 77.53 億美元與全年扣除前九個月的差額相符。"
+      },
+      "epsSourceUrl": "https://www.sec.gov/Archives/edgar/data/1013871/000101387126000002/ex991-q42025.htm"
     },
     {
       "date": "2025-11-06",
@@ -43996,7 +43997,7 @@
       "currency": "USD",
       "releaseSourceUrl": "https://www.sec.gov/Archives/edgar/data/1013871/000101387125000023/nrgq32025ex991.htm",
       "metricSourceUrl": "https://www.sec.gov/Archives/edgar/data/1013871/000101387125000025/nrg-20250930.htm",
-      "verifiedAt": "2026-11-25",
+      "verifiedAt": "2026-12-11",
       "verificationStatus": "official_verified",
       "periodStart": "2025-07-01",
       "filingDate": "2025-11-06",
