@@ -16,7 +16,8 @@ class DisclosureTests(unittest.TestCase):
 
     def test_split_period_does_not_inflate_coverage(self):
         self.review()
-        self.assertEqual(self.status['status'], 'official_disclosure_limited')
+        self.assertEqual(self.status['reviewStatus'], 'documented_gap')
+        self.assertEqual(self.status['status'], 'official_parse_pending')
         self.assertEqual(self.status['reviewedGaps'], {'2025-09-30':'splitPeriod'})
         self.assertEqual(self.status['metricsVerifiedQuarterCount'], 4)
         self.row['revenue_reported'] = '$1.00B'
@@ -50,7 +51,8 @@ class DisclosureTests(unittest.TestCase):
         self.status.update(metricsVerifiedQuarterCount=5, metricPending=0)
         self.review()
         self.assertNotIn('reviewedGaps', self.status)
-        self.assertEqual(self.status['status'], 'official_source_checked')
+        self.assertEqual(self.status['reviewStatus'], 'no_documented_gap')
+        self.assertEqual(self.status['status'], 'official_parse_pending')
 
     def test_reference_needs_matching_source_and_is_removed_on_revision(self):
         self.row['secUrl'] = 'https://www.sec.gov/Archives/edgar/data/2041610/000204161025000044/psky-20250930.htm'
@@ -62,3 +64,27 @@ class DisclosureTests(unittest.TestCase):
         self.row['secUrl'] = self.row['secUrl'].replace('000044', '000045')
         self.review()
         self.assertNotIn('metricReferences', self.status)
+
+    def test_parse_outcome_never_controls_coverage_or_review(self):
+        from disclosure_review import refresh_status, coverage_summary
+        complete = [dict(self.row, periodEnd=f'2025-0{i}-01', eps_reported='$0.00',
+                         revenue_reported='$1.00B', epsBasis='GAAP diluted') for i in range(1, 6)]
+        partial = dict(self.status, parsePending=4, metricPending=8)
+        refresh_status('PSKY', complete[:4]+[self.row], partial)
+        self.assertEqual(partial['reviewStatus'], 'documented_gap')
+        self.assertEqual(partial['parseStatus'], 'partial')
+        self.assertEqual(partial['coverageStatus'], 'incomplete')
+        failed = dict(partial, status='official_source_failed')
+        refresh_status('PSKY', complete[:4]+[self.row], failed)
+        self.assertEqual(failed['reviewStatus'], 'documented_gap')
+        self.assertEqual(failed['parseStatus'], 'not_completed')
+        other = dict(partial)
+        refresh_status('OTHER', complete, other)
+        self.assertEqual(other['coverageStatus'], 'complete')
+        self.assertEqual(other['parseStatus'], 'partial')
+        self.assertNotIn('reviewedGaps', other)
+        totals = coverage_summary({'PSKY':partial, 'OTHER':other})
+        self.assertEqual(totals['partialParseCompanies'], 2)
+        self.assertEqual(totals['reviewedGapCompanies'], 1)
+        self.assertEqual(totals['pendingCompanies'], 1)
+        self.assertEqual(totals['fiveCompleteMetricCompanies'], 1)

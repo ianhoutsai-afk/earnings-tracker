@@ -97,6 +97,20 @@ export function displayReference(ticker, row, ref) {
   return null;
 }
 
+// Candidate parsing is independent of retained, source-verified figures.
+export function publicationCounts(status) {
+  const rows = Object.values(status);
+  const complete = rows.filter(s => s.metricsVerifiedQuarterCount === 5).length;
+  return {
+    verified: rows.reduce((n, s) => n + (s.officialQuarterCount || 0), 0),
+    complete, pending: rows.length - complete,
+    limited: rows.filter(s => Object.keys(s.reviewedGaps || {}).length > 0).length,
+    partial: rows.filter(s => s.parseStatus === 'partial'
+      || (!s.parseStatus && s.status === 'official_parse_pending')).length,
+    failed: rows.filter(s => ['official_source_failed', 'official_mapping_missing'].includes(s.status)).length,
+  };
+}
+
 export function matchesEarningsWindow(company, window, today = newYorkDate()) {
   if (window === 'all') return true;
   const day = value => Date.parse(`${value}T00:00:00Z`) / 86400000;

@@ -124,3 +124,33 @@ class MetricProvenanceTests(unittest.TestCase):
         self.assertEqual(r['revenueSourceUrl'],first['releaseSourceUrl'])
         self.assertEqual(r['releaseFilingDate'],first['releaseFilingDate'])
         self.assertEqual(r['releaseAccession'],first['releaseAccession'])
+
+
+class RecastTests(unittest.TestCase):
+    def test_old_fiscal_ends_do_not_displace_recast_quarters(self):
+        periods = [('2026-07-01','2026-09-30'), ('2026-04-01','2026-06-30'),
+                   ('2026-01-01','2026-03-31'), ('2025-10-01','2025-12-31'),
+                   ('2025-07-01','2025-09-30')]
+        expected = [end for _, end in periods]
+        records = [dict(ticker='FDX', periodStart=start, periodEnd=end, date='2026-10-01',
+                        periodScope='quarter', verificationStatus='official_verified')
+                   for start, end in periods + [(None, '2026-05-31'), ('2025-12-01','2026-02-28'),
+                                                ('2025-08-01','2025-10-31')]]
+        self.assertEqual([r['periodEnd'] for r in retain_manifest(records)], expected)
+        self.assertEqual([r['periodEnd'] for r in retain_history({'FDX':records})['FDX']], expected)
+        newer = dict(records[0], periodStart='2026-10-01', periodEnd='2026-12-31')
+        self.assertEqual([r['periodEnd'] for r in retain_manifest(records+[newer])],
+                         ['2026-12-31'] + expected[:4])
+
+    def test_same_release_replay_keeps_corrected_calendar_but_allows_new_filings(self):
+        from quarterly_policy import merge_manifest_record
+        record = dict(official('2026-03-31',1,'2026-04-23'), releaseAccession='release',
+                      accessionNumber='first', periodStart='2026-01-01')
+        replay = dict(record, fiscalQuarter=2, accessionNumber=None, periodStart=None)
+        merged = merge_manifest_record(record, replay)
+        self.assertEqual(merged['fiscalQuarter'], 1)
+        self.assertEqual(merged['periodStart'], '2026-01-01')
+        self.assertEqual(merged['accessionNumber'], 'first')
+        amended = merge_manifest_record(record, dict(replay, accessionNumber='new', epsGaapDiluted=2))
+        self.assertEqual(amended['epsGaapDiluted'], 2)
+        self.assertEqual(amended['accessionNumber'], 'new')

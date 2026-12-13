@@ -39,13 +39,7 @@ def review_disclosures(ticker, rows, status):
     status.pop('reviewedGaps', None)
     status.pop('metricReferences', None)
     references = {}
-    if status.get('status') == 'official_disclosure_limited':
-        if (status.get('metricsVerifiedQuarterCount') == len(rows) == 5
-                and status.get('parsePending') == status.get('requestFailures') == 0
-                and not status.get('sourceErrors')):
-            status.update(status='official_source_checked', reason='sec_earnings_exhibits_checked')
-        else:
-            status.update(status='official_parse_pending', reason='sec_release_or_metric_check_pending')
+    status['reviewStatus'] = 'no_documented_gap'
     gaps = {}
     for row in rows:
         end = row.get('periodEnd')
@@ -77,14 +71,50 @@ def review_disclosures(ticker, rows, status):
     if not gaps:
         return
     status['reviewedGaps'] = gaps
-    # Retain raw scanner counts and incomplete coverage in the publication.
-    if (status.get('status') in ('official_parse_pending', 'official_source_checked')
-            and status.get('parsePending') == status.get('requestFailures') == 0
-            and not status.get('sourceErrors')
-            and status.get('metricPending', 0) <= len(gaps)
-            and status.get('officialQuarterCount') == len(rows) == 5
-            and status.get('metricsVerifiedQuarterCount') == 5 - len(gaps)):
-        status.update(status='official_disclosure_limited', reason='reviewed_quarterly_disclosures')
+    status['reviewStatus'] = 'documented_gap'
+
+
+def refresh_status(ticker, rows, status):
+    """Recompute coverage and review from retained rows, never from parser counts."""
+    latest = rows[0] if rows else {}
+    official = [r for r in rows if r.get('verificationStatus') == 'official_verified'
+                and r.get('periodScope') == 'quarter' and r.get('periodEnd')]
+    complete = sum(r.get('currency') == 'USD' and r.get('epsBasis') == 'GAAP diluted'
+                   and r.get('eps_reported') not in (None, '', '-')
+                   and r.get('revenue_reported') not in (None, '', '-') for r in official)
+    latest_official = bool(official and latest is official[0])
+    status.update(recordCount=len(rows), officialQuarterCount=len(official),
+                  metricsVerifiedQuarterCount=complete, latestStoredDate=latest.get('date'),
+                  latestStoredOfficial=latest_official,
+                  officialSourceUrl=latest.get('releaseSourceUrl') if latest_official else None,
+                  coverageStatus='complete' if complete == 5 else 'incomplete')
+    review_disclosures(ticker, rows, status)
+    # The old combined value occurs in pre-migration snapshots.
+    if status.get('status') == 'official_disclosure_limited':
+        pending = bool(status.get('parsePending') or status.get('metricPending'))
+        status.update(status='official_parse_pending' if pending else 'official_source_checked',
+                      reason='sec_release_or_metric_check_pending' if pending else 'sec_earnings_exhibits_checked')
+    state = status.get('status')
+    if state in ('official_source_failed', 'official_mapping_missing', 'official_check_deferred'):
+        status['parseStatus'] = 'not_completed'
+    elif state in ('official_parse_pending', 'official_source_checked'):
+        status['parseStatus'] = 'partial' if (state == 'official_parse_pending'
+            or status.get('parsePending') or status.get('metricPending')) else 'complete'
+    else:
+        status.setdefault('parseStatus', 'not_scanned')
+
+
+def coverage_summary(status):
+    rows = list(status.values())
+    full = sum(s['coverageStatus'] == 'complete' for s in rows)
+    return dict(officialQuarters=sum(s['officialQuarterCount'] for s in rows),
+                storedQuarters=sum(s['recordCount'] for s in rows),
+                completeMetricQuarters=sum(s['metricsVerifiedQuarterCount'] for s in rows),
+                fiveOfficialQuarterCompanies=sum(s['officialQuarterCount'] == 5 for s in rows),
+                fiveCompleteMetricCompanies=full, pendingCompanies=len(rows) - full,
+                reviewedGapCompanies=sum(s['reviewStatus'] == 'documented_gap' for s in rows),
+                partialParseCompanies=sum(s['parseStatus'] == 'partial' for s in rows),
+                sourceFailedCompanies=sum(s.get('status') in ('official_source_failed', 'official_mapping_missing') for s in rows))
 
 
 def same_reviewed_gap(ticker, previous, current, eps_key, revenue_key, missing):

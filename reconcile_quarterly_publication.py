@@ -3,7 +3,7 @@ import json, subprocess
 from pathlib import Path
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
-from disclosure_review import review_disclosures
+from disclosure_review import refresh_status, coverage_summary
 from quarterly_policy import retain_history, retain_manifest, company_fields, merge_manifest_record
 from verified_history import apply_official_records, write_json_bundle
 from validate_quarterly_data import validate
@@ -38,15 +38,13 @@ for company in companies:
     # Preserve a later main ingestion, while retaining corrected parser status elsewhere.
     if (main_status[ticker].get('latestStoredDate') or '')>(status[ticker].get('latestStoredDate') or ''):
         status[ticker]=main_status[ticker]
-    latest=rows[0] if rows else {}
-    status[ticker].update(recordCount=len(rows),officialQuarterCount=sum(r.get('verificationStatus')=='official_verified' for r in rows),metricsVerifiedQuarterCount=sum(r.get('verificationStatus')=='official_verified' and r.get('epsBasis')=='GAAP diluted' and r.get('eps_reported') not in (None,'-') and r.get('revenue_reported') not in (None,'-') for r in rows),latestStoredDate=latest.get('date'),latestStoredOfficial=latest.get('verificationStatus')=='official_verified',officialSourceUrl=latest.get('releaseSourceUrl'))
-    review_disclosures(ticker, rows, status[ticker])
+    refresh_status(ticker, rows, status[ticker])
     for old in (mh[ticker],bh[ticker]):
         old_end=max((r.get('periodEnd','') for r in old if r.get('verificationStatus')=='official_verified'),default='')
         assert max((r.get('periodEnd','') for r in rows),default='')>=old_end, ticker+' latest official quarter regressed'
 companies=[company_fields(c,history,today) for c in companies]
 summary=read(branch,'official_scan_state.json')
-summary.update(companies=len(companies),officialQuarters=sum(s['officialQuarterCount'] for s in status.values()),storedQuarters=sum(s['recordCount'] for s in status.values()),completeMetricQuarters=sum(s['metricsVerifiedQuarterCount'] for s in status.values()),fiveOfficialQuarterCompanies=sum(s['officialQuarterCount']==5 for s in status.values()),fiveCompleteMetricCompanies=sum(s['metricsVerifiedQuarterCount']==5 for s in status.values()),pendingCompanies=sum(s.get('status')!='official_source_checked' or s['officialQuarterCount']<5 or s['metricsVerifiedQuarterCount']<5 for s in status.values()),reconciledMainCommit=subprocess.check_output(['git','rev-parse',main],text=True).strip(),dataMergedAt=datetime.now(timezone.utc).isoformat())
+summary.update(companies=len(companies), **coverage_summary(status), reconciledMainCommit=subprocess.check_output(['git','rev-parse',main],text=True).strip(),dataMergedAt=datetime.now(timezone.utc).isoformat())
 summary['historyComplete']=summary['fiveOfficialQuarterCompanies']==len(companies)
 summary['metricsComplete']=summary['fiveCompleteMetricCompanies']==len(companies)
 summary['dataComplete']=summary['historyComplete'] and summary['metricsComplete']
