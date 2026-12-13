@@ -154,3 +154,18 @@ class RecastTests(unittest.TestCase):
         amended = merge_manifest_record(record, dict(replay, accessionNumber='new', epsGaapDiluted=2))
         self.assertEqual(amended['epsGaapDiluted'], 2)
         self.assertEqual(amended['accessionNumber'], 'new')
+
+    def test_later_release_cannot_relabel_march_as_june_without_periodic_filing(self):
+        from quarterly_policy import merge_manifest_record
+        march = dict(official('2026-03-31', 1, '2026-04-23'), ticker='KDP',
+                     releaseAccession='april', accessionNumber='march-10q',
+                     periodStart='2026-01-01', epsGaapDiluted=0.20, revenue=3976000000)
+        june = dict(official('2026-06-30', 2, '2026-08-06'), ticker='KDP')
+        candidate = dict(march, date='2026-08-06', releaseAccession='august',
+                         fiscalQuarter=2, epsGaapDiluted=None, revenue=None)
+        del candidate['accessionNumber']
+        merged = merge_manifest_record(march, candidate)
+        self.assertEqual(merged, march)
+        self.assertEqual(merge_manifest_record(march, dict(candidate, epsGaapDiluted=0.04)), march)
+        h, _ = apply_official_records([{'ticker':'KDP'}], {}, [june, merged], TODAY)
+        self.assertEqual([r['quarter'] for r in h['KDP']], ['2026 Q2', '2026 Q1'])

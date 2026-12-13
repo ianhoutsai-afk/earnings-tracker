@@ -137,6 +137,13 @@ def preserve_release_provenance(updated, previous):
 def merge_manifest_record(previous, incoming):
     if previous.get('verifiedAt','') > incoming.get('verifiedAt',''):
         return copy.deepcopy(previous)
+    # A later 8-K can cite an earlier period under its own quarter label.
+    # Reject the entire conflicting candidate before restoring original release
+    # provenance. A new periodic filing can still correct the fiscal identity.
+    if (previous.get('accessionNumber') and not incoming.get('accessionNumber')
+            and previous.get('periodEnd') == incoming.get('periodEnd')
+            and fiscal_identity(previous) and fiscal_identity(incoming) != fiscal_identity(previous)):
+        return copy.deepcopy(previous)
     result=copy.deepcopy(incoming)
     # A repeat read of the original release is not a new fiscal calendar.
     same_release = previous.get('releaseAccession') and previous['releaseAccession'] == incoming.get('releaseAccession')
