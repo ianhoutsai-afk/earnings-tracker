@@ -166,7 +166,7 @@
         } from './i18n.mjs';
         import {
             selectHistory, fiscalQuarterLabel, calendarCountdown,
-            nextCompanyEvent, quarterlyMetrics, newYorkDate, matchesEarningsWindow, quarterSeries, quarterGrowth,
+            nextCompanyEvent, quarterlyMetrics, displayReference, newYorkDate, matchesEarningsWindow, quarterSeries, quarterGrowth,
         } from './quarterly-history.mjs';
 
         const THEME_STORAGE_KEY = 'earningsTrackerTheme';
@@ -318,6 +318,12 @@
             history.forEach(h => {
                 const secForm = h.form || null;
                 const metrics = quarterlyMetrics(h);
+                const gap = historyStatus[ticker]?.reviewedGaps?.[h.periodEnd];
+                const reference = historyStatus[ticker]?.metricReferences?.[h.periodEnd];
+                const alt = displayReference(ticker, h, reference);
+                const explanation = alt?.outcomes ? 'reference.' + ticker
+                    : gap ? 'history.' + gap : 'history.metricsPending';
+                const note = escapeHtml(h.metricNote?.[currentLanguage] || h.metricNote?.en || '');
                 const fiscalLabel = fiscalQuarterLabel(h);
                 const verifiedRelease = h.verificationStatus === 'official_verified';
                 const isAnnualFiling =
@@ -326,11 +332,23 @@
 
                 const filingLabel = t(historyFilingKey(h));
                 const secUrl = sanitizeUrl(h.secUrl);
+                const referenceUrl = alt ? sanitizeUrl(reference.sourceUrl) : null;
                 const releaseUrl = sanitizeUrl(h.releaseSourceUrl);
                 const epsSourceUrl = sanitizeUrl(h.epsSourceUrl);
                 const revenueSourceUrl = sanitizeUrl(h.revenueSourceUrl);
                 const metricSourceUrl = sanitizeUrl(h.metricSourceUrl);
 
+                const epsHtml = alt?.periods ? alt.periods.map(p => `
+                    <div class="mb-3 text-xs text-gray-800 dark:text-gray-200">
+                        <strong>${escapeHtml(t('reference.' + p.key))}</strong>
+                        <div>${escapeHtml(t('reference.period', p))}</div>
+                    </div>`).join('') : `
+                    <div class="${alt?.outcomes ? 'text-lg' : 'text-2xl'} font-extrabold text-gray-900 dark:text-gray-100 mb-1">
+                        ${escapeHtml(alt?.outcomes ? t('reference.outcomes', {low: alt.outcomes[0], high: alt.outcomes[1]}) : alt?.eps ?? metrics.eps)}
+                    </div>
+                    <div class="text-xs font-medium mb-3 ${alt ? 'text-amber-700 dark:text-amber-300' : 'text-gray-500 dark:text-gray-400'}">
+                        ${escapeHtml(t(alt ? 'reference.' + alt.basis : 'earnings.gaapQuarterEps'))}
+                    </div>`;
                 cardsHtml += `
                     <div class="bg-white dark:bg-gray-800 p-5 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 flex flex-col items-center text-center h-full">
                         <span class="text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider mb-3 ${
@@ -351,23 +369,22 @@
                         ${h.filingDate ? `<div class="text-xs text-gray-500 dark:text-gray-400 mb-2">${escapeHtml(t('history.filed', { date: h.filingDate }))}</div>` : ''}
                         ${h.periodEnd ? `<div class="text-xs text-gray-500 dark:text-gray-400 mb-2">${escapeHtml(t('earnings.periodEnd', { date: h.periodEnd }))}</div>` : ''}
 
-                        <div class="text-2xl font-extrabold text-gray-900 dark:text-gray-100 mb-1">
-                            ${escapeHtml(metrics.eps)}
-                        </div>
-                        <div class="text-xs font-medium text-gray-400 dark:text-gray-500 uppercase tracking-wider mb-3">
-                            ${escapeHtml(t('earnings.gaapQuarterEps'))}
-                        </div>
-
+                        ${epsHtml}
                         <div class="text-lg font-bold text-gray-800 dark:text-gray-200 mb-1">
-                            ${escapeHtml(metrics.revenue)}
+                            ${escapeHtml(alt?.revenue ?? metrics.revenue)}
                         </div>
                         <div class="text-xs font-medium text-gray-400 dark:text-gray-500 uppercase tracking-wider mb-4">
-                            ${escapeHtml(t('history.quarterRevenue'))}
+                            ${escapeHtml(t(alt?.periods ? 'reference.proForma' : 'history.quarterRevenue'))}
                         </div>
-                        ${!verifiedRelease || metrics.eps === '-' || metrics.revenue === '-' ? `<div class="mb-3 text-xs text-amber-700 dark:text-amber-300">${escapeHtml(t('history.metricsPending'))}</div>` : ''}
-                        ${h.metricNote ? `<div class="mb-3 text-xs text-amber-700 dark:text-amber-300">${escapeHtml(h.metricNote[currentLanguage] || h.metricNote.en || '')}</div>` : ''}
+                        ${!verifiedRelease || metrics.eps === '-' || metrics.revenue === '-' ? `<div class="mb-3 text-xs text-amber-700 dark:text-amber-300">${escapeHtml(t(explanation))}</div>` : ''}
+                        ${alt ? `<div class="mb-2 text-xs text-gray-500 dark:text-gray-400">${escapeHtml(t('reference.exclusion'))}</div>` : ''}
+                        ${h.metricNote ? `<div class="mb-3 text-xs text-amber-700 dark:text-amber-300">${gap ? `<details><summary class="cursor-pointer">${escapeHtml(t('history.evidence'))}</summary><p class="mt-2 text-left">${note}</p></details>` : note}</div>` : ''}
 
-                        ${releaseUrl ? `
+                        ${referenceUrl ? `
+                            <a href="${escapeHtml(referenceUrl)}" target="_blank" rel="noopener noreferrer"
+                               class="mb-2 text-xs font-medium text-blue-600 dark:text-blue-400 underline">${escapeHtml(t('reference.source'))}</a>
+                        ` : ''}
+                        ${releaseUrl && releaseUrl !== referenceUrl ? `
                             <a href="${escapeHtml(releaseUrl)}" target="_blank" rel="noopener noreferrer"
                                class="mb-2 text-xs font-medium text-blue-600 dark:text-blue-400 underline">
                                 ${escapeHtml(t('earnings.releaseSource'))}
@@ -376,7 +393,7 @@
                         ${epsSourceUrl && revenueSourceUrl && epsSourceUrl !== revenueSourceUrl ? `
                             <a href="${escapeHtml(epsSourceUrl)}" target="_blank" rel="noopener noreferrer" class="mb-2 text-xs font-medium text-blue-600 dark:text-blue-400 underline">${escapeHtml(t('history.epsSource'))}</a>
                             <a href="${escapeHtml(revenueSourceUrl)}" target="_blank" rel="noopener noreferrer" class="mb-2 text-xs font-medium text-blue-600 dark:text-blue-400 underline">${escapeHtml(t('history.revenueSource'))}</a>
-                        ` : metricSourceUrl && metricSourceUrl !== releaseUrl ? `
+                        ` : metricSourceUrl && metricSourceUrl !== releaseUrl && metricSourceUrl !== referenceUrl ? `
                             <a href="${escapeHtml(metricSourceUrl)}" target="_blank" rel="noopener noreferrer"
                                class="mb-2 text-xs font-medium text-blue-600 dark:text-blue-400 underline">
                                 ${escapeHtml(t('earnings.metricSource'))}
@@ -636,6 +653,7 @@
             if (publicationHealth) {
                 document.getElementById('data-health').textContent = t('history.health', {
                     count: appData.length,
+                    limited: 0,
                     ...publicationHealth,
                 });
             }
@@ -688,6 +706,7 @@
                 const latestMetrics = latestRecord
                     ? quarterlyMetrics(latestRecord)
                     : { eps: '-', revenue: '-' };
+                const latestAlt = displayReference(company.ticker, latestRecord, company.latestReference);
                 const latestLabel = latestRecord ? fiscalQuarterLabel(latestRecord) : null;
                 const latestBadge = latestLabel && latestRecord?.verificationStatus === 'official_verified'
                     ? `<div class="mt-1 text-xs text-emerald-700 dark:text-emerald-400">${escapeHtml(t('table.verifiedQuarterBadge', { quarter: latestLabel }))}</div>`
@@ -731,7 +750,8 @@
                         ${companyEventHtml(company)}
                     </td>
                     <td class="p-3 md:p-4 whitespace-nowrap text-gray-800 dark:text-gray-200 font-semibold">
-                        ${escapeHtml(latestMetrics.eps)}
+                        ${escapeHtml(latestAlt?.eps ?? latestMetrics.eps)}
+                        ${latestAlt?.eps ? `<div class="mt-1 text-xs text-amber-700 dark:text-amber-300">${escapeHtml(t('reference.' + latestAlt.basis))}</div>` : ''}
                         ${latestBadge}
                     </td>
                     <td class="p-3 md:p-4 whitespace-nowrap text-gray-800 dark:text-gray-200 font-semibold">
@@ -862,12 +882,14 @@
                             ...company,
                             sector: mapping[company.ticker]?.sector || null,
                             latestRecord: rows[0] || null,
+                            latestReference: status[company.ticker]?.metricReferences?.[rows[0]?.periodEnd],
                             latestVerifiedReleaseDate: rows.find(row => row.verificationStatus === 'official_verified')?.date || null,
                         };
                     });
                     publicationHealth = {
                         verified: Object.values(history).flat().filter(row => row.verificationStatus === 'official_verified').length,
                         failed: Object.values(status).filter(row => ['official_source_failed', 'official_mapping_missing'].includes(row.status)).length,
+                        limited: Object.values(status).filter(row => row.status === 'official_disclosure_limited').length,
                         pending: appData.filter(company => {
                             const row = status[company.ticker];
                             return !row || row.status !== 'official_source_checked'

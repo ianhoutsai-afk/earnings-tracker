@@ -150,3 +150,12 @@ test('controller restores a saved Traditional Chinese preference', () => {
   assert.equal(controller.initialize(), 'zh-TW');
   assert.deepEqual(applied, ['zh-TW']);
 });
+
+test('reviewed disclosure limits have distinct bilingual explanations', () => {
+  assert.equal(historyStatusKey({status: 'official_disclosure_limited'}), 'history.limited');
+  for (const language of ['en', 'zh-TW']) {
+    for (const key of ['limited', 'precision', 'participating', 'basic', 'continuing', 'splitPeriod', 'evidence']) {
+      assert.ok(translations[language]['history.' + key]);
+    }
+  }
+});

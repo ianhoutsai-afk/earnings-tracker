@@ -3,6 +3,8 @@ import copy
 import re
 from datetime import date
 
+from disclosure_review import same_reviewed_gap
+
 HISTORY_LIMIT = 5
 
 
@@ -133,4 +135,7 @@ def merge_manifest_record(previous, incoming):
         result['epsBasis']='GAAP diluted'
     if incoming.get('epsGaapDiluted') is None and incoming.get('revenue') is None and previous:
         result['metricSourceUrl']=previous.get('metricSourceUrl') or previous['releaseSourceUrl']
+    if 'metricNote' not in result and same_reviewed_gap(
+            result.get('ticker'), previous, result, 'epsGaapDiluted', 'revenue', None):
+        result['metricNote'] = copy.deepcopy(previous['metricNote'])
     return preserve_release_provenance(result,previous)

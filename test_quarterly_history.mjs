@@ -97,3 +97,38 @@ test('quarterly growth matches fiscal periods and omits missing or nonpositive b
   const annotated = [{ ...rows[0], metricNote: { en: 'Pre-split data' } }, ...rows.slice(1)];
   assert.deepEqual(quarterGrowth(quarterSeries(annotated, 'revenue')), { qoq: null, yoy: null });
 });
+
+test('reference EPS is separate from the GAAP series and requires the reviewed filing', async () => {
+  const {displayReference, quarterlyMetrics} = await import('./quarterly-history.mjs');
+  const row = {periodEnd:'2025-12-31', accessionNumber:'abc', currency:'USD',
+    fiscalYear:2025, fiscalQuarter:4, verificationStatus:'official_verified',
+    periodScope:'quarter', eps_reported:'-', revenue_reported:'$1B'};
+  const ref = {ticker:'BRK-B', periodEnd:row.periodEnd, accessionNumber:'abc',
+    basis:'basicB', eps:8.9, sourceUrl:'https://www.sec.gov/Archives/edgar/data/1067983/example.htm'};
+  assert.equal(displayReference('BRK-B', row, ref).eps, '$8.90');
+  assert.equal(quarterlyMetrics(row).eps, '-');
+  assert.equal(quarterSeries([row], 'eps')[0].value, null);
+  for (const change of [{accessionNumber:'new'}, {periodEnd:'2026-03-31'},
+    {currency:'EUR'}, {eps_reported:'$0.00'}, {verificationStatus:'legacy'}]) {
+    assert.equal(displayReference('BRK-B', {...row, ...change}, ref), null);
+  }
+  assert.equal(displayReference('OTHER', row, ref), null);
+  assert.equal(displayReference('BRK-B', row, {...ref, basis:'adjusted'}), null);
+});
+
+test('scenarios and merger periods never provide a single quarterly EPS', async () => {
+  const {displayReference} = await import('./quarterly-history.mjs');
+  const row = {periodEnd:'2025-09-30', accessionNumber:'abc', currency:'USD',
+    verificationStatus:'official_verified', periodScope:'quarter', eps_reported:'-', revenue_reported:'-'};
+  const ref = {ticker:'PSKY', periodEnd:row.periodEnd, accessionNumber:'abc',
+    sourceUrl:'https://www.sec.gov/Archives/edgar/data/2041610/example.htm',
+    basis:'splitPeriod', predecessor:{eps:-0.36, revenue:2581000000},
+    successor:{eps:-0.01, revenue:4121000000}, proFormaRevenue:6714000000};
+  const split = displayReference('PSKY', row, ref);
+  assert.equal(split.eps, undefined);
+  assert.equal(split.revenue, '$6.714B');
+  assert.equal(split.periods[1].eps, '-$0.01');
+  const scenario = displayReference('FE', row, {...ref, ticker:'FE', basis:'scenario', outcomes:[-0.09,-0.08]});
+  assert.deepEqual(scenario.outcomes, ['-$0.09','-$0.08']);
+  assert.equal(scenario.eps, undefined);
+});

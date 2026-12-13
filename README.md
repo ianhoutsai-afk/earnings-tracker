@@ -73,7 +73,7 @@ Every tracked issuer now uses the same maximum-five-quarter policy. The website 
 
 `python official_sync.py --full` checks every issuer using SEC submissions and original earnings exhibits, once per CIK. It validates explicit release dates and quarter identity, then reads matching quarterly inline-XBRL facts from official filings. NVIDIA keeps its independently verified newsroom adapter. The hourly **Official Quarterly History** workflow (registered file `nvda_history.yml`) checks the reporting window and stale/failed issuers; daily full runs also cover undated companies. Official public documents are cached and requests are paced. A configured proxy can fall back to direct official requests; no private data service is required.
 
-Only verified quarterly GAAP diluted EPS and USD revenue appear as actual values. Missing or unsupported facts remain blank; annual/YTD EPS and revenue components cannot substitute for a quarterly total. Legacy fiscal labels and dates are explicitly unverified, and their unsupported figures remain in storage/Git but are hidden on the site. Unknown-period forward estimates are withheld for every company. Each metric retains its own source through partial restatements.
+The main series and coverage counts use verified quarterly GAAP diluted EPS and USD revenue. When missing, the site can show a reviewed alternative with its own label and source. Basic EPS and continuing-operations EPS can appear in the latest row. Split-period figures, pro forma revenue and sensitivity scenarios appear only in history. These references never feed growth rates or replace the main series. An amended filing requires a new review. Missing or unsupported main-series facts remain blank; annual/YTD EPS and revenue components cannot substitute for a quarterly total. Legacy fiscal labels and dates are explicitly unverified, and their unsupported figures remain in storage/Git but are hidden on the site. Unknown-period forward estimates are withheld for every company. Each metric retains its own source through partial restatements.
 
 `python verified_history.py --scan` still discovers Yahoo dates only, never importing third-party actuals. Future estimates are labelled and expired dates are cleared using the New York calendar. `history_status.json` records per-company source failures, parsing gaps and coverage; `official_scan_state.json` summarizes the run. A successful source connection is not proof that every financial field or every latest quarter is verified. Failures preserve history and are published visibly before the workflow fails. `python validate_quarterly_data.py` gates every publication bundle.
 
@@ -98,6 +98,8 @@ See [source setup and known coverage boundaries](docs/official-source-setup.md),
 全站公司共用最多五季、最新在前的保留規則，資料檔與畫面都生效。新季度需有官方公布證據才入庫；已有五個核實季度時，未核實線索不會擠掉舊季。實際不足五筆者顯示缺漏，不捏造補滿。
 
 每小時的 **Official Quarterly History** 工作流程會檢查發報窗口及過期／失敗來源；每日完整掃描包含沒有預計日期的公司。依 CIK 合併共用來源，核對 SEC 原始業績公告的公布日、季度及匹配申報的季度 GAAP 數字。NVIDIA 保留官方新聞室來源。官方文件採快取與限速；代理失效時可改試官方直連。
+
+主序列、成長率及完整度統計沿用單季合併 GAAP 稀釋 EPS 與美元營收。若缺值，首頁及歷史頁可顯示另有標示的基本 EPS 或繼續營業單位稀釋 EPS。分段數字、備考營收及情境試算僅在歷史頁列示，均不回填主序列。更正申報須重新核對。
 
 財年、季度截止日、公布日、SEC 申報日與電話會議分開顯示。未核實舊日期、季度及缺漏數值明確標示；未確認季度口徑的歷史數字及不明期間的預期 EPS／營收不再顯示為實績或下一季預估。數值修訂逐欄保存來源，全年／累計 EPS 不拿來推算 Q4。
 
