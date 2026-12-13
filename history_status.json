@@ -151,8 +151,8 @@
     "metricsVerifiedQuarterCount": 5
   },
   "AES": {
-    "status": "official_parse_pending",
-    "reason": "sec_release_or_metric_check_pending",
+    "status": "official_disclosure_limited",
+    "reason": "reviewed_quarterly_disclosures",
     "latestStoredDate": "2026-11-03",
     "latestStoredOfficial": true,
     "officialSourceUrl": "https://www.sec.gov/Archives/edgar/data/874761/000087476126000156/aes-20260930.htm",
@@ -169,7 +169,23 @@
     "cik": "0000874761",
     "recordCount": 5,
     "officialQuarterCount": 5,
-    "metricsVerifiedQuarterCount": 4
+    "metricsVerifiedQuarterCount": 4,
+    "metricReferences": {
+      "2025-12-31": {
+        "basis": "scenario",
+        "outcomes": [
+          0.45,
+          0.46
+        ],
+        "accessionNumber": "0000874761-26-000063",
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/874761/000087476126000063/aes-20251231.htm",
+        "ticker": "AES",
+        "periodEnd": "2025-12-31"
+      }
+    },
+    "reviewedGaps": {
+      "2025-12-31": "precision"
+    }
   },
   "AFL": {
     "status": "official_source_checked",
@@ -1285,8 +1301,8 @@
     "metricsVerifiedQuarterCount": 5
   },
   "BRK-B": {
-    "status": "official_parse_pending",
-    "reason": "sec_release_or_metric_check_pending",
+    "status": "official_disclosure_limited",
+    "reason": "reviewed_quarterly_disclosures",
     "latestStoredDate": "2026-11-07",
     "latestStoredOfficial": true,
     "officialSourceUrl": "https://www.sec.gov/Archives/edgar/data/1067983/000119312526452530/brka-ex99_1.htm",
@@ -1303,7 +1319,56 @@
     "cik": "0001067983",
     "recordCount": 5,
     "officialQuarterCount": 5,
-    "metricsVerifiedQuarterCount": 0
+    "metricsVerifiedQuarterCount": 0,
+    "metricReferences": {
+      "2026-09-30": {
+        "basis": "basicB",
+        "eps": 10.33,
+        "accessionNumber": "0001193125-26-452412",
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1067983/000119312526452412/brka-20260930.htm",
+        "ticker": "BRK-B",
+        "periodEnd": "2026-09-30"
+      },
+      "2026-06-30": {
+        "basis": "basicB",
+        "eps": 11.91,
+        "accessionNumber": "0001193125-26-341032",
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1067983/000119312526341032/brka-20260630.htm",
+        "ticker": "BRK-B",
+        "periodEnd": "2026-06-30"
+      },
+      "2026-03-31": {
+        "basis": "basicB",
+        "eps": 4.68,
+        "accessionNumber": "0001193125-26-202243",
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1067983/000119312526202243/brka-20260331.htm",
+        "ticker": "BRK-B",
+        "periodEnd": "2026-03-31"
+      },
+      "2025-12-31": {
+        "basis": "basicB",
+        "eps": 8.9,
+        "accessionNumber": "0001193125-26-083899",
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1067983/000119312526085801/d117283dex991.htm",
+        "ticker": "BRK-B",
+        "periodEnd": "2025-12-31"
+      },
+      "2025-09-30": {
+        "basis": "basicB",
+        "eps": 14.28,
+        "accessionNumber": "0001193125-25-261548",
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1067983/000119312525261548/brka-20250930.htm",
+        "ticker": "BRK-B",
+        "periodEnd": "2025-09-30"
+      }
+    },
+    "reviewedGaps": {
+      "2026-09-30": "basic",
+      "2026-06-30": "basic",
+      "2026-03-31": "basic",
+      "2025-12-31": "basic",
+      "2025-09-30": "basic"
+    }
   },
   "BBY": {
     "status": "official_source_checked",
@@ -4241,8 +4306,8 @@
     "metricsVerifiedQuarterCount": 5
   },
   "FE": {
-    "status": "official_parse_pending",
-    "reason": "sec_release_or_metric_check_pending",
+    "status": "official_disclosure_limited",
+    "reason": "reviewed_quarterly_disclosures",
     "latestStoredDate": "2026-10-27",
     "latestStoredOfficial": true,
     "officialSourceUrl": "https://www.sec.gov/Archives/edgar/data/1031296/000103129626000142/ex991-q32026newsrelease.htm",
@@ -4259,7 +4324,23 @@
     "cik": "0001031296",
     "recordCount": 5,
     "officialQuarterCount": 5,
-    "metricsVerifiedQuarterCount": 4
+    "metricsVerifiedQuarterCount": 4,
+    "metricReferences": {
+      "2025-12-31": {
+        "basis": "scenario",
+        "outcomes": [
+          -0.09,
+          -0.08
+        ],
+        "accessionNumber": "0001031296-26-000046",
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1031296/000103129626000046/fe-20251231.htm",
+        "ticker": "FE",
+        "periodEnd": "2025-12-31"
+      }
+    },
+    "reviewedGaps": {
+      "2025-12-31": "precision"
+    }
   },
   "FISV": {
     "status": "official_source_checked",
@@ -7565,8 +7646,8 @@
     "metricsVerifiedQuarterCount": 5
   },
   "PSKY": {
-    "status": "official_parse_pending",
-    "reason": "sec_release_or_metric_check_pending",
+    "status": "official_disclosure_limited",
+    "reason": "reviewed_quarterly_disclosures",
     "latestStoredDate": "2026-11-09",
     "latestStoredOfficial": true,
     "officialSourceUrl": "https://www.sec.gov/Archives/edgar/data/2041610/000204161026000062/ex99_q326.htm",
@@ -7583,7 +7664,28 @@
     "cik": "0002041610",
     "recordCount": 5,
     "officialQuarterCount": 5,
-    "metricsVerifiedQuarterCount": 4
+    "metricsVerifiedQuarterCount": 4,
+    "metricReferences": {
+      "2025-09-30": {
+        "basis": "splitPeriod",
+        "proFormaRevenue": 6714000000,
+        "predecessor": {
+          "eps": -0.36,
+          "revenue": 2581000000
+        },
+        "successor": {
+          "eps": -0.01,
+          "revenue": 4121000000
+        },
+        "accessionNumber": "0002041610-25-000044",
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/2041610/000204161025000044/psky-20250930.htm",
+        "ticker": "PSKY",
+        "periodEnd": "2025-09-30"
+      }
+    },
+    "reviewedGaps": {
+      "2025-09-30": "splitPeriod"
+    }
   },
   "PH": {
     "status": "official_source_checked",
@@ -9140,8 +9242,8 @@
     "metricsVerifiedQuarterCount": 5
   },
   "TRGP": {
-    "status": "official_parse_pending",
-    "reason": "sec_release_or_metric_check_pending",
+    "status": "official_disclosure_limited",
+    "reason": "reviewed_quarterly_disclosures",
     "latestStoredDate": "2026-11-05",
     "latestStoredOfficial": true,
     "officialSourceUrl": "https://www.sec.gov/Archives/edgar/data/1389170/000119312526448401/trgp-ex99_1.htm",
@@ -9158,7 +9260,23 @@
     "cik": "0001389170",
     "recordCount": 5,
     "officialQuarterCount": 5,
-    "metricsVerifiedQuarterCount": 4
+    "metricsVerifiedQuarterCount": 4,
+    "metricReferences": {
+      "2025-12-31": {
+        "basis": "scenario",
+        "outcomes": [
+          2.51,
+          2.52
+        ],
+        "accessionNumber": "0001193125-26-059296",
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1389170/000119312526059296/trgp-20251231.htm",
+        "ticker": "TRGP",
+        "periodEnd": "2025-12-31"
+      }
+    },
+    "reviewedGaps": {
+      "2025-12-31": "participating"
+    }
   },
   "TGT": {
     "status": "official_source_checked",
@@ -9308,8 +9426,8 @@
     "metricsVerifiedQuarterCount": 5
   },
   "TXT": {
-    "status": "official_parse_pending",
-    "reason": "sec_release_or_metric_check_pending",
+    "status": "official_disclosure_limited",
+    "reason": "reviewed_quarterly_disclosures",
     "latestStoredDate": "2026-10-29",
     "latestStoredOfficial": true,
     "officialSourceUrl": "https://www.sec.gov/Archives/edgar/data/217346/000021734626000043/q320268-kex991.htm",
@@ -9326,7 +9444,20 @@
     "cik": "0000217346",
     "recordCount": 5,
     "officialQuarterCount": 5,
-    "metricsVerifiedQuarterCount": 4
+    "metricsVerifiedQuarterCount": 4,
+    "metricReferences": {
+      "2026-01-03": {
+        "basis": "continuingDiluted",
+        "eps": 1.33,
+        "accessionNumber": "0000217346-26-000006",
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/217346/000021734626000002/q4258-kex991.htm",
+        "ticker": "TXT",
+        "periodEnd": "2026-01-03"
+      }
+    },
+    "reviewedGaps": {
+      "2026-01-03": "continuing"
+    }
   },
   "TMO": {
     "status": "official_source_checked",

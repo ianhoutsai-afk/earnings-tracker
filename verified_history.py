@@ -11,6 +11,7 @@ from pathlib import Path
 from urllib.parse import urlparse
 from zoneinfo import ZoneInfo
 
+from disclosure_review import REVIEWS, same_reviewed_gap
 from update_data import format_eps, format_revenue
 from quarterly_policy import retain_history, company_fields, preserve_release_provenance
 
@@ -147,6 +148,10 @@ def apply_official_records(companies, history, records, today):
                         existing.pop('revenueSourceUrl', None)
                 if eps is None and revenue is None:
                     official_row['metricSourceUrl'] = existing.get('metricSourceUrl', existing.get('releaseSourceUrl'))
+            if ((ticker, record['periodEnd']) in REVIEWS and 'metricNote' not in official_row
+                    and not same_reviewed_gap(ticker, existing, official_row,
+                                              'eps_reported', 'revenue_reported', '-')):
+                existing.pop('metricNote', None)
             existing.update(official_row)
             continue
         rows.append(official_row)

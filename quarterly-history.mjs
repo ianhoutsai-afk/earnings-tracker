@@ -69,6 +69,34 @@ export function quarterlyMetrics(row) {
   };
 }
 
+// Keep references outside quarterlyMetrics so trends and growth stay comparable.
+export function displayReference(ticker, row, ref) {
+  if (!ref || !row || ref.ticker !== ticker || ref.periodEnd !== row.periodEnd
+      || !ref.accessionNumber || ref.accessionNumber !== row.accessionNumber
+      || row.verificationStatus !== 'official_verified' || row.periodScope !== 'quarter'
+      || row.currency !== 'USD' || row.eps_reported !== '-'
+      || !ref.sourceUrl?.startsWith('https://www.sec.gov/Archives/edgar/data/')) return null;
+  const usd = n => (n < 0 ? '-$' : '$') + Math.abs(n).toFixed(2);
+  const billion = n => '$' + (n / 1e9).toFixed(3) + 'B';
+  if (ref.basis === 'splitPeriod') {
+    if (row.revenue_reported !== '-' || !Number.isFinite(ref.proFormaRevenue)
+        || ![ref.predecessor, ref.successor].every(p =>
+          Number.isFinite(p?.eps) && Number.isFinite(p?.revenue))) return null;
+    return {basis: ref.basis, revenue: billion(ref.proFormaRevenue),
+      periods: ['predecessor', 'successor'].map(key => ({
+        key, eps: usd(ref[key].eps), revenue: billion(ref[key].revenue),
+      }))};
+  }
+  if (ref.basis === 'scenario' && ref.outcomes?.length === 2
+      && Array.isArray(ref.outcomes) && ref.outcomes.every(Number.isFinite)) {
+    return {basis: ref.basis, outcomes: ref.outcomes.map(usd)};
+  }
+  if (['basicB', 'continuingDiluted'].includes(ref.basis) && Number.isFinite(ref.eps)) {
+    return {basis: ref.basis, eps: usd(ref.eps)};
+  }
+  return null;
+}
+
 export function matchesEarningsWindow(company, window, today = newYorkDate()) {
   if (window === 'all') return true;
   const day = value => Date.parse(`${value}T00:00:00Z`) / 86400000;

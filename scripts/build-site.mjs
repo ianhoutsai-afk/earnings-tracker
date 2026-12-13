@@ -21,8 +21,11 @@ const summarized = await Promise.all(companies.map(async company => {
     'date', 'quarter', 'verificationStatus', 'periodScope', 'fiscalYear',
     'fiscalQuarter', 'currency', 'epsBasis', 'eps_reported', 'revenue_reported',
   ].map(key => [key, latest[key]]));
+  const reference = status[ticker]?.metricReferences?.[latest?.periodEnd];
+  if (reference) Object.assign(latestRecord, {periodEnd: latest.periodEnd, accessionNumber: latest.accessionNumber});
   return {
     ...company,
+    ...(reference ? {latestReference: reference} : {}),
     sector: mapping[ticker]?.sector || null,
     latestRecord: latestRecord || null,
     latestVerifiedReleaseDate: selected.find(row => row.verificationStatus === 'official_verified')?.date || null,
@@ -33,6 +36,7 @@ const health = {
   verified: scan.officialQuarters,
   failed: scan.sourceFailedCompanies,
   pending: scan.pendingCompanies,
+  limited: Object.values(status).filter(row => row.status === 'official_disclosure_limited').length,
 };
 await writeJson('site-summary.json', { companies: summarized, health });
 for (const name of ['data.json', 'historical_data.json', 'history_status.json', 'official_scan_state.json', 'quarterly-history.mjs', 'i18n.mjs']) {
