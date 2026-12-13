@@ -163,11 +163,11 @@
             historyFilingKey,
             historyStatusKey,
             restoreExpandedTickers,
-        } from './i18n.mjs';
+        } from './i18n.mjs?v=2e3d59b';
         import {
             selectHistory, fiscalQuarterLabel, calendarCountdown,
             nextCompanyEvent, quarterlyMetrics, displayReference, newYorkDate, matchesEarningsWindow, quarterSeries, quarterGrowth,
-        } from './quarterly-history.mjs';
+        } from './quarterly-history.mjs?v=2e3d59b';
 
         const THEME_STORAGE_KEY = 'earningsTrackerTheme';
         const PAGE_SIZE = 50;
@@ -854,7 +854,7 @@
         }
 
         async function fetchJson(path) {
-            const response = await fetch(path);
+            const response = await fetch(path, {cache: 'no-cache'});
             if (!response.ok) throw new Error(`HTTP ${response.status}`);
             return response.json();
         }
