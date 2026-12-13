@@ -11,7 +11,7 @@ from pathlib import Path
 from urllib.parse import urlparse
 from zoneinfo import ZoneInfo
 
-from disclosure_review import REVIEWS, same_reviewed_gap
+from disclosure_review import REVIEWS, same_reviewed_gap, refresh_status
 from update_data import format_eps, format_revenue
 from quarterly_policy import retain_history, company_fields, preserve_release_provenance
 
@@ -330,6 +330,8 @@ def refresh_site_data(root, today=None, scan=False, fetch=None, sleep=time.sleep
     updated_history, added = apply_official_records(companies, history, reviewed, today)
     updated_companies = clear_past_report_dates(companies, today)
     updated_companies = [company_fields(company, updated_history, today) for company in updated_companies]
+    status_path = root / 'history_status.json'
+    existing_status = json.loads(status_path.read_text(encoding='utf-8')) if status_path.exists() else {}
     if scan:
         candidates, errors, future_dates = scan_yahoo_candidates(
             companies, fetch or _fetch_yahoo_earnings, today, sleep=sleep,
@@ -339,8 +341,6 @@ def refresh_site_data(root, today=None, scan=False, fetch=None, sleep=time.sleep
         status = status_from_discovery(companies, updated_history, candidates, errors, checked_at)
     else:
         checked_at = datetime.now(timezone.utc).isoformat().replace('+00:00', 'Z')
-        status_path = root / 'history_status.json'
-        existing_status = json.loads(status_path.read_text(encoding='utf-8')) if status_path.exists() else {}
         status = {}
         for company in companies:
             ticker = company['ticker']
@@ -381,6 +381,12 @@ def refresh_site_data(root, today=None, scan=False, fetch=None, sleep=time.sleep
                     'discoverySource': None,
                     'checkedAt': checked_at,
                 }
+    for ticker, entry in status.items():
+        prior = existing_status.get(ticker, {})
+        if scan and prior.get('status', '').startswith('official_') and prior.get('officialCheckedAt'):
+            # Date discovery must not replace the latest SEC scan or manual review.
+            status[ticker] = {**prior, 'discovery': entry}
+        refresh_status(ticker, updated_history.get(ticker, []), status[ticker])
     write_json_bundle({
         root / 'data.json': updated_companies,
         root / 'historical_data.json': updated_history,
@@ -389,8 +395,8 @@ def refresh_site_data(root, today=None, scan=False, fetch=None, sleep=time.sleep
     return {
         'companies': len(companies),
         'added': added,
-        'pending_official': sum(item['status'] == 'pending_official' for item in status.values()),
-        'discovery_failed': sum(item['status'] == 'discovery_failed' for item in status.values()),
+        'pending_official': sum(item.get('discovery', item)['status'] == 'pending_official' for item in status.values()),
+        'discovery_failed': sum(item.get('discovery', item)['status'] == 'discovery_failed' for item in status.values()),
         'official_verified': sum(item.get('latestStoredOfficial', False) for item in status.values()),
     }
 

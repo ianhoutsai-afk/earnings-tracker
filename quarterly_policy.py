@@ -30,6 +30,18 @@ def period_key(row):
     return 'legacy', row.get('date')
 
 
+def distinct_quarters(rows):
+    """A later quarter with an explicit start supersedes overlapping old fiscal ends."""
+    selected = []
+    for row in sorted(rows, key=lambda r: r['periodEnd'], reverse=True):
+        if selected and selected[-1].get('periodStart') and row['periodEnd'] >= selected[-1]['periodStart']:
+            continue
+        selected.append(row)
+        if len(selected) == HISTORY_LIMIT:
+            break
+    return selected
+
+
 def retain_history(history, today=None):
     result = {}
     for ticker, rows in history.items():
@@ -52,7 +64,8 @@ def retain_history(history, today=None):
                 unique[key] = row
         # Original/revised filings for a verified period share periodEnd and never reorder on amendment date.
         order=lambda item:item.get('periodEnd') or item['date']
-        trusted=sorted((r for r in unique.values() if r.get('verificationStatus')=='official_verified' and r.get('periodScope')=='quarter' and r.get('periodEnd')),key=order,reverse=True)[:HISTORY_LIMIT]
+        trusted = distinct_quarters(r for r in unique.values()
+                                    if r.get('verificationStatus') == 'official_verified')
         legacy=sorted((r for r in unique.values() if r.get('verificationStatus')!='official_verified'),key=order,reverse=True)
         selected=trusted+legacy[:HISTORY_LIMIT-len(trusted)]
         result[ticker]=sorted(selected,key=order,reverse=True)
@@ -69,7 +82,7 @@ def retain_manifest(records):
             grouped[key] = record
     result = []
     for ticker in sorted({key[0] for key in grouped}):
-        result.extend(sorted((r for (t, _), r in grouped.items() if t == ticker), key=lambda r: r['periodEnd'], reverse=True)[:HISTORY_LIMIT])
+        result.extend(distinct_quarters(r for (t, _), r in grouped.items() if t == ticker))
     return result
 
 
@@ -125,6 +138,14 @@ def merge_manifest_record(previous, incoming):
     if previous.get('verifiedAt','') > incoming.get('verifiedAt',''):
         return copy.deepcopy(previous)
     result=copy.deepcopy(incoming)
+    # A repeat read of the original release is not a new fiscal calendar.
+    same_release = previous.get('releaseAccession') and previous['releaseAccession'] == incoming.get('releaseAccession')
+    same_filing = previous.get('accessionNumber') and previous['accessionNumber'] == incoming.get('accessionNumber')
+    repeat = same_filing or (same_release and not incoming.get('accessionNumber'))
+    if repeat:
+        for key in ('fiscalYear', 'fiscalQuarter', 'periodStart', 'accessionNumber', 'filingDate', 'secUrl', 'form'):
+            if previous.get(key) is not None:
+                result[key] = previous[key]
     for field, source_field in [('epsGaapDiluted','epsSourceUrl'),('revenue','revenueSourceUrl')]:
         if result.get(field) is None and previous.get(field) is not None:
             result[field]=previous[field]
@@ -135,6 +156,10 @@ def merge_manifest_record(previous, incoming):
         result['epsBasis']='GAAP diluted'
     if incoming.get('epsGaapDiluted') is None and incoming.get('revenue') is None and previous:
         result['metricSourceUrl']=previous.get('metricSourceUrl') or previous['releaseSourceUrl']
+    if (previous.get('metricNote') and not result.get('metricNote')
+            and repeat
+            and all(previous.get(k) == result.get(k) for k in ('epsGaapDiluted', 'revenue'))):
+        result['metricNote'] = copy.deepcopy(previous['metricNote'])
     if 'metricNote' not in result and same_reviewed_gap(
             result.get('ticker'), previous, result, 'epsGaapDiluted', 'revenue', None):
         result['metricNote'] = copy.deepcopy(previous['metricNote'])

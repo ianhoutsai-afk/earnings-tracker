@@ -132,3 +132,12 @@ test('scenarios and merger periods never provide a single quarterly EPS', async 
   assert.deepEqual(scenario.outcomes, ['-$0.09','-$0.08']);
   assert.equal(scenario.eps, undefined);
 });
+
+test('partial scans do not inflate missing figures or hide reviewed disclosures', async () => {
+  const {publicationCounts} = await import('./quarterly-history.mjs');
+  const info = {officialQuarterCount:5, metricsVerifiedQuarterCount:5, parseStatus:'partial'};
+  assert.deepEqual(publicationCounts({
+    ABC:info, FE:{...info,metricsVerifiedQuarterCount:4,reviewedGaps:{'2025-12-31':'precision'}},
+    DEF:{...info,parseStatus:'not_completed',status:'official_source_failed'},
+  }), {verified:15, complete:2, pending:1, partial:2, limited:1, failed:1});
+});

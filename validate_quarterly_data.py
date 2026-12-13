@@ -4,6 +4,7 @@ from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+from disclosure_review import refresh_status, coverage_summary
 from quarterly_policy import retain_history, retain_manifest
 from verified_history import _validate_record
 
@@ -36,8 +37,26 @@ def validate(root='.', today=None):
                 if (not row.get('releaseSourceUrl') or row.get('periodScope')!='quarter'
                         or not row.get('periodEnd') or not row.get('fiscalYear') or row.get('fiscalQuarter') not in (1,2,3,4)):
                     raise ValueError('Verified release lacks period or source')
+        if 'coverageStatus' in status[ticker]:
+            expected = dict(status[ticker])
+            refresh_status(ticker, history[ticker], expected)
+            for key in ('coverageStatus', 'reviewStatus', 'parseStatus', 'officialQuarterCount',
+                        'metricsVerifiedQuarterCount', 'reviewedGaps', 'metricReferences'):
+                if expected.get(key) != status[ticker].get(key):
+                    raise ValueError(f'{ticker} inconsistent {key}')
+            labels = [(row.get('fiscalYear'), row.get('fiscalQuarter')) for row in history[ticker]
+                      if row.get('verificationStatus') == 'official_verified']
+            if len(set(labels)) != len(labels):
+                raise ValueError(f'{ticker} has duplicate fiscal quarters')
         if status[ticker].get('recordCount')!=len(history[ticker]):
             raise ValueError('Per-company record count differs from active history')
+    state_path = root / 'official_scan_state.json'
+    if state_path.exists():
+        summary = json.loads(state_path.read_text())
+        if 'reviewedGapCompanies' in summary:
+            for key, value in coverage_summary(status).items():
+                if summary.get(key) != value:
+                    raise ValueError(f'Publication summary mismatch for {key}')
     return {'companies':len(companies),'records':sum(map(len,history.values())),
             'officialQuarters':sum(r.get('verificationStatus')=='official_verified' for rows in history.values() for r in rows),
             'shortHistoryCompanies':sum(len(rows)<5 for rows in history.values())}

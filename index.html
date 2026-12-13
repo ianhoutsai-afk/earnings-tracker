@@ -163,11 +163,11 @@
             historyFilingKey,
             historyStatusKey,
             restoreExpandedTickers,
-        } from './i18n.mjs?v=2e3d59b';
+        } from './i18n.mjs?v=quarterly-status-1';
         import {
             selectHistory, fiscalQuarterLabel, calendarCountdown,
-            nextCompanyEvent, quarterlyMetrics, displayReference, newYorkDate, matchesEarningsWindow, quarterSeries, quarterGrowth,
-        } from './quarterly-history.mjs?v=2e3d59b';
+            nextCompanyEvent, quarterlyMetrics, displayReference, publicationCounts, newYorkDate, matchesEarningsWindow, quarterSeries, quarterGrowth,
+        } from './quarterly-history.mjs?v=quarterly-status-1';
 
         const THEME_STORAGE_KEY = 'earningsTrackerTheme';
         const PAGE_SIZE = 50;
@@ -422,13 +422,17 @@
                 `;
             });
 
+            const info = historyStatus[ticker];
+            const reviewedCount = Object.keys(info?.reviewedGaps || {}).length;
             const trends = buildTrendHtml(history, 'eps', t('earnings.gaapQuarterEps'))
                 + buildTrendHtml(history, 'revenue', t('history.quarterRevenue'));
             return `
                 <td colspan="6" class="p-0">
                     <div class="history-panel">
                         <div class="px-5 pt-4 text-sm text-gray-600 dark:text-gray-300">
-                            ${escapeHtml(t(historyStatusKey(historyStatus[ticker])))}
+                            ${Number.isInteger(info?.metricsVerifiedQuarterCount) ? `<div class="font-semibold">${escapeHtml(t('history.coverage', { complete: info.metricsVerifiedQuarterCount }))}</div>` : ''}
+                            ${reviewedCount ? `<div class="mt-1 text-amber-700 dark:text-amber-300">${escapeHtml(t('history.reviewed', { count: reviewedCount }))}</div>` : ''}
+                            <div class="mt-1">${escapeHtml(t(historyStatusKey(info)))}</div>
                             <div class="mt-1 text-xs text-gray-500 dark:text-gray-400">${escapeHtml(t('history.note'))}</div>
                             ${history.length < 5 ? `<div class="mt-1 text-xs text-amber-700 dark:text-amber-300">${escapeHtml(t('history.short', { count: history.length, missing: 5 - history.length }))}</div>` : ''}
                             ${historyStatus[ticker]?.officialCheckedAt
@@ -653,7 +657,6 @@
             if (publicationHealth) {
                 document.getElementById('data-health').textContent = t('history.health', {
                     count: appData.length,
-                    limited: 0,
                     ...publicationHealth,
                 });
             }
@@ -886,16 +889,7 @@
                             latestVerifiedReleaseDate: rows.find(row => row.verificationStatus === 'official_verified')?.date || null,
                         };
                     });
-                    publicationHealth = {
-                        verified: Object.values(history).flat().filter(row => row.verificationStatus === 'official_verified').length,
-                        failed: Object.values(status).filter(row => ['official_source_failed', 'official_mapping_missing'].includes(row.status)).length,
-                        limited: Object.values(status).filter(row => row.status === 'official_disclosure_limited').length,
-                        pending: appData.filter(company => {
-                            const row = status[company.ticker];
-                            return !row || row.status !== 'official_source_checked'
-                                || row.officialQuarterCount < 5 || row.metricsVerifiedQuarterCount < 5;
-                        }).length,
-                    };
+                    publicationHealth = publicationCounts(status);
                 }
                 updateSectorOptions();
                 applySort(true);

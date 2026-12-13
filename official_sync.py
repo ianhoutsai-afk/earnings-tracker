@@ -22,7 +22,7 @@ from official_sources import parse_earnings_release, parse_earnings_filing, pars
 from release_metrics import parse_release_quarter_metrics
 from official_events import parse_expected_release
 from issuer_mapping import fill_missing_ciks
-from disclosure_review import review_disclosures
+from disclosure_review import refresh_status, coverage_summary
 from quarterly_policy import retain_history, retain_manifest, company_fields, merge_manifest_record, preserve_release_provenance
 from verified_history import apply_official_records, write_json_bundle
 
@@ -329,8 +329,9 @@ def sync_all(root, today=None, fetch=None, full=False, nvda_sync=None, budget_se
                     # Keep original verified figures when this run only confirms the release.
                     by_period = {(r['ticker'],r['periodEnd']):r for r in manifest}
                     incoming=[merge_manifest_record(by_period.get((ticker,r['periodEnd']),{}),r) for r in incoming]
-                    history, added = apply_official_records(companies, history, incoming, today)
-                    parsed_count += added
+                    previous_ends = {r.get('periodEnd') for r in history[ticker]}
+                    history, _ = apply_official_records(companies, history, incoming, today)
+                    parsed_count += sum(r.get('periodEnd') not in previous_ends for r in history[ticker])
                     manifest = retain_manifest(manifest + incoming)
                     prior_status={k:v for k,v in status.get(ticker,{}).items() if k not in ('errorType','queuedAt')}
                     status[ticker] = {**prior_status, **details, 'status':state, 'reason':'sec_earnings_exhibits_checked' if state=='official_source_checked' else 'sec_release_or_metric_check_pending',
@@ -384,21 +385,10 @@ def sync_all(root, today=None, fetch=None, full=False, nvda_sync=None, budget_se
     for company in companies:
         ticker = company['ticker']
         rows = history[ticker]
-        latest = rows[0] if rows else {}
-        status[ticker] = {**status.get(ticker,{}), 'recordCount':len(rows), 'officialQuarterCount':sum(r.get('verificationStatus')=='official_verified' for r in rows),
-                         'latestStoredDate':latest.get('date'), 'latestStoredOfficial':latest.get('verificationStatus')=='official_verified',
-                         'officialSourceUrl':latest.get('releaseSourceUrl') if latest.get('verificationStatus')=='official_verified' else None,
-                         'metricsVerifiedQuarterCount':sum(r.get('verificationStatus')=='official_verified' and r.get('epsBasis')=='GAAP diluted' and r.get('eps_reported') not in (None,'-') and r.get('revenue_reported') not in (None,'-') for r in rows)}
-        review_disclosures(ticker, rows, status[ticker])
-    summary = {'companies':len(companies), 'issuersChecked':issuers_checked,'issuerTargets':len(groups),'deferredCompanies':deferred, 'newRecords':parsed_count,
-               'sourceFailures':source_failures, 'pendingCompanies':sum(s.get('status')!='official_source_checked' or s.get('officialQuarterCount',0)<5 or s.get('metricsVerifiedQuarterCount',0)<5 for s in status.values()),
-               'officialQuarters':sum(s.get('officialQuarterCount',0) for s in status.values()),
-               'fiveOfficialQuarterCompanies':sum(s.get('officialQuarterCount',0)==5 for s in status.values()),
-               'fiveCompleteMetricCompanies':sum(s.get('metricsVerifiedQuarterCount',0)==5 for s in status.values()),
-               'sourceFailedCompanies':sum(s.get('status')=='official_source_failed' for s in status.values()),
-               'checkedAt':checked}
-    summary['storedQuarters'] = sum(s.get('recordCount', 0) for s in status.values())
-    summary['completeMetricQuarters'] = sum(s.get('metricsVerifiedQuarterCount', 0) for s in status.values())
+        refresh_status(ticker, rows, status.setdefault(ticker, {}))
+    summary = dict(companies=len(companies), issuersChecked=issuers_checked, issuerTargets=len(groups),
+                   deferredCompanies=deferred, newRecords=parsed_count, sourceFailures=source_failures,
+                   checkedAt=checked, **coverage_summary(status))
     summary['sourceHealthy'] = source_failures == 0 and deferred == 0
     summary['historyComplete'] = summary['fiveOfficialQuarterCompanies'] == len(companies)
     summary['metricsComplete'] = summary['fiveCompleteMetricCompanies'] == len(companies)
