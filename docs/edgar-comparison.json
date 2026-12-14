@@ -1,0 +1,691 @@
+{
+  "edgartools": "6.6.0",
+  "repeats": 3,
+  "documents": 29,
+  "summary": {
+    "current": {
+      "returned": 31,
+      "compared": 31,
+      "matches": 31,
+      "errors": 0,
+      "totalMedianMs": 2466.88
+    },
+    "edgar": {
+      "returned": 31,
+      "compared": 31,
+      "matches": 31,
+      "errors": 0,
+      "totalMedianMs": 2091.92
+    }
+  },
+  "rows": [
+    {
+      "ticker": "AEP",
+      "periodEnd": "2025-12-31",
+      "form": "10-K",
+      "secUrl": "https://www.sec.gov/Archives/edgar/data/4904/000000490426000013/aep-20251231.htm",
+      "sha256": "9c0b2419c4c2485d8c21727f2f13a7c76f7c14826d3dbfe01d26b2727f6a36f2",
+      "reference": {
+        "epsGaapDiluted": 1.08,
+        "revenue": 5314000000
+      },
+      "current": {
+        "epsGaapDiluted": null,
+        "revenue": null
+      },
+      "edgar": {
+        "epsGaapDiluted": null,
+        "revenue": null
+      },
+      "medianMs": {
+        "current": 343.85,
+        "edgar": 302.77
+      }
+    },
+    {
+      "ticker": "AEP",
+      "periodEnd": "2025-09-30",
+      "form": "10-Q",
+      "secUrl": "https://www.sec.gov/Archives/edgar/data/4904/000000490425000171/aep-20250930.htm",
+      "sha256": "4a29344d38f5151a26586e70c14a9f4d44c431c91f055a8d9c6a0c520eded7fd",
+      "reference": {
+        "epsGaapDiluted": 1.81,
+        "revenue": 6010400000
+      },
+      "current": {
+        "epsGaapDiluted": 1.81,
+        "revenue": 6010400000.0
+      },
+      "edgar": {
+        "epsGaapDiluted": 1.81,
+        "revenue": 6010400000.0
+      },
+      "medianMs": {
+        "current": 217.3,
+        "edgar": 188.79
+      }
+    },
+    {
+      "ticker": "AJG",
+      "periodEnd": "2025-12-31",
+      "form": "10-K",
+      "secUrl": "https://www.sec.gov/Archives/edgar/data/354190/000162828026008662/ajg-20251231.htm",
+      "sha256": "cf7ac46a55caab14c6f2e219728bee2f903bb968f60630db28dae32019338432",
+      "reference": {
+        "epsGaapDiluted": 0.58,
+        "revenue": 3628000000
+      },
+      "current": {
+        "epsGaapDiluted": null,
+        "revenue": null
+      },
+      "edgar": {
+        "epsGaapDiluted": null,
+        "revenue": null
+      },
+      "medianMs": {
+        "current": 64.43,
+        "edgar": 54.72
+      }
+    },
+    {
+      "ticker": "AJG",
+      "periodEnd": "2025-09-30",
+      "form": "10-Q",
+      "secUrl": "https://www.sec.gov/Archives/edgar/data/354190/000162828025050734/ajg-20250930.htm",
+      "sha256": "49b6d091f42b78e2b8f28fc2c39284c269547d27c0c6ef7641ea9e9465b24cf4",
+      "reference": {
+        "epsGaapDiluted": 1.04,
+        "revenue": 3365600000.0
+      },
+      "current": {
+        "epsGaapDiluted": 1.04,
+        "revenue": 3365600000.0
+      },
+      "edgar": {
+        "epsGaapDiluted": 1.04,
+        "revenue": 3365600000.0
+      },
+      "medianMs": {
+        "current": 72.07,
+        "edgar": 56.94
+      }
+    },
+    {
+      "ticker": "ALL",
+      "periodEnd": "2025-12-31",
+      "form": "10-K",
+      "secUrl": "https://www.sec.gov/Archives/edgar/data/899051/000089905126000031/all-20251231.htm",
+      "sha256": "e73bf0519daec6181132e413577c80e571cda928cc0cf5c2a69c096e7ca1628b",
+      "reference": {
+        "epsGaapDiluted": 14.37,
+        "revenue": 17345000000.0
+      },
+      "current": {
+        "epsGaapDiluted": 14.37,
+        "revenue": 17345000000.0
+      },
+      "edgar": {
+        "epsGaapDiluted": 14.37,
+        "revenue": 17345000000.0
+      },
+      "medianMs": {
+        "current": 138.1,
+        "edgar": 119.22
+      }
+    },
+    {
+      "ticker": "AMAT",
+      "periodEnd": "2026-10-25",
+      "form": "10-K",
+      "secUrl": "https://www.sec.gov/Archives/edgar/data/6951/000162828026078645/amat-20261025.htm",
+      "sha256": "426452f3d9c74eab09d1e408f101189cfab55b086d87b36c37a4de415aab96bc",
+      "reference": {
+        "epsGaapDiluted": 3.4,
+        "revenue": 10409000000
+      },
+      "current": {
+        "epsGaapDiluted": null,
+        "revenue": null
+      },
+      "edgar": {
+        "epsGaapDiluted": null,
+        "revenue": null
+      },
+      "medianMs": {
+        "current": 36.95,
+        "edgar": 30.52
+      }
+    },
+    {
+      "ticker": "AMAT",
+      "periodEnd": "2026-07-26",
+      "form": "10-Q",
+      "secUrl": "https://www.sec.gov/Archives/edgar/data/6951/000162828026058235/amat-20260726.htm",
+      "sha256": "e15fa3960ee8774ee409ff8111840f90d72eac144abd57d84f7e555a94f47dfd",
+      "reference": {
+        "epsGaapDiluted": 3.17,
+        "revenue": 9115000000.0
+      },
+      "current": {
+        "epsGaapDiluted": 3.17,
+        "revenue": 9115000000.0
+      },
+      "edgar": {
+        "epsGaapDiluted": 3.17,
+        "revenue": 9115000000.0
+      },
+      "medianMs": {
+        "current": 36.28,
+        "edgar": 30.9
+      }
+    },
+    {
+      "ticker": "APTV",
+      "periodEnd": "2025-12-31",
+      "form": "10-K",
+      "secUrl": "https://www.sec.gov/Archives/edgar/data/1521332/000152133226000009/aptv-20251231.htm",
+      "sha256": "26174205343217d7af712e9def0efda771241019c9f6702089c8ea6dd00e21b7",
+      "reference": {
+        "epsGaapDiluted": 0.64,
+        "revenue": 5153000000.0
+      },
+      "current": {
+        "epsGaapDiluted": 0.64,
+        "revenue": 5153000000.0
+      },
+      "edgar": {
+        "epsGaapDiluted": 0.64,
+        "revenue": 5153000000.0
+      },
+      "medianMs": {
+        "current": 79.08,
+        "edgar": 62.46
+      }
+    },
+    {
+      "ticker": "BLDR",
+      "periodEnd": "2025-12-31",
+      "form": "10-K",
+      "secUrl": "https://www.sec.gov/Archives/edgar/data/1316835/000119312526054643/bldr-20251231.htm",
+      "sha256": "05afa8c43da92f7cf56ebc5599203e4e2d5aae0e6788bf951063f183cd502eca",
+      "reference": {
+        "epsGaapDiluted": 0.28,
+        "revenue": 3357888000
+      },
+      "current": {
+        "epsGaapDiluted": null,
+        "revenue": null
+      },
+      "edgar": {
+        "epsGaapDiluted": null,
+        "revenue": null
+      },
+      "medianMs": {
+        "current": 40.12,
+        "edgar": 32.24
+      }
+    },
+    {
+      "ticker": "BLDR",
+      "periodEnd": "2025-09-30",
+      "form": "10-Q",
+      "secUrl": "https://www.sec.gov/Archives/edgar/data/1316835/000119312525257970/bldr-20250930.htm",
+      "sha256": "552baa891281ef188b332c5b1ad2ca77b221325480d5e54f779fdec484b7d2e9",
+      "reference": {
+        "epsGaapDiluted": 1.1,
+        "revenue": 3941190000.0
+      },
+      "current": {
+        "epsGaapDiluted": 1.1,
+        "revenue": null
+      },
+      "edgar": {
+        "epsGaapDiluted": 1.1,
+        "revenue": null
+      },
+      "medianMs": {
+        "current": 29.76,
+        "edgar": 24.63
+      }
+    },
+    {
+      "ticker": "COHR",
+      "periodEnd": "2026-06-30",
+      "form": "10-K",
+      "secUrl": "https://www.sec.gov/Archives/edgar/data/820318/000082031826000020/iivi-20260630.htm",
+      "sha256": "df6934ea2bcaf7a0a883521fd090ca4f831a09275d4d94a119cb6e84948efb5d",
+      "reference": {
+        "epsGaapDiluted": 1.19,
+        "revenue": 2045533000
+      },
+      "current": {
+        "epsGaapDiluted": null,
+        "revenue": null
+      },
+      "edgar": {
+        "epsGaapDiluted": null,
+        "revenue": null
+      },
+      "medianMs": {
+        "current": 42.29,
+        "edgar": 36.63
+      }
+    },
+    {
+      "ticker": "COHR",
+      "periodEnd": "2026-03-31",
+      "form": "10-Q",
+      "secUrl": "https://www.sec.gov/Archives/edgar/data/820318/000082031826000013/iivi-20260331.htm",
+      "sha256": "5db2d9acccfdc2f10c850c76a1a2cdbb3cf4c4a33835d102fd16853ad82e2fb4",
+      "reference": {
+        "epsGaapDiluted": 0.97,
+        "revenue": 1805641000
+      },
+      "current": {
+        "epsGaapDiluted": 0.97,
+        "revenue": null
+      },
+      "edgar": {
+        "epsGaapDiluted": 0.97,
+        "revenue": null
+      },
+      "medianMs": {
+        "current": 34.84,
+        "edgar": 31.52
+      }
+    },
+    {
+      "ticker": "CSGP",
+      "periodEnd": "2025-12-31",
+      "form": "10-K",
+      "secUrl": "https://www.sec.gov/Archives/edgar/data/1057352/000105735226000020/csgp-20251231.htm",
+      "sha256": "c0052e234db261d97f275139c74e5d76bced370e8283dffa0ea73037b1800a87",
+      "reference": {
+        "epsGaapDiluted": 0.11,
+        "revenue": 900000000
+      },
+      "current": {
+        "epsGaapDiluted": null,
+        "revenue": null
+      },
+      "edgar": {
+        "epsGaapDiluted": null,
+        "revenue": null
+      },
+      "medianMs": {
+        "current": 44.05,
+        "edgar": 36.74
+      }
+    },
+    {
+      "ticker": "CSGP",
+      "periodEnd": "2025-09-30",
+      "form": "10-Q",
+      "secUrl": "https://www.sec.gov/Archives/edgar/data/1057352/000105735225000120/csgp-20250930.htm",
+      "sha256": "e3e9072a42feb3465302d74f6515199f011eb622adeec7a164a1b15322824fe6",
+      "reference": {
+        "epsGaapDiluted": -0.07,
+        "revenue": 833600000.0
+      },
+      "current": {
+        "epsGaapDiluted": -0.07,
+        "revenue": 833600000.0
+      },
+      "edgar": {
+        "epsGaapDiluted": -0.07,
+        "revenue": 833600000.0
+      },
+      "medianMs": {
+        "current": 36.83,
+        "edgar": 32.03
+      }
+    },
+    {
+      "ticker": "D",
+      "periodEnd": "2025-12-31",
+      "form": "10-K",
+      "secUrl": "https://www.sec.gov/Archives/edgar/data/715957/000119312526063120/d-20251231.htm",
+      "sha256": "67ba76ffc69ad07d3db1fc180fa4f3c8d4e61090633f22391379f015876d2016",
+      "reference": {
+        "epsGaapDiluted": 0.65,
+        "revenue": 4093000000.0
+      },
+      "current": {
+        "epsGaapDiluted": 0.65,
+        "revenue": 4093000000.0
+      },
+      "edgar": {
+        "epsGaapDiluted": 0.65,
+        "revenue": 4093000000.0
+      },
+      "medianMs": {
+        "current": 244.72,
+        "edgar": 210.42
+      }
+    },
+    {
+      "ticker": "DUK",
+      "periodEnd": "2025-12-31",
+      "form": "10-K",
+      "secUrl": "https://www.sec.gov/Archives/edgar/data/1326160/000132616026000014/duk-20251231.htm",
+      "sha256": "9e4284cbff3d34592d76b0c4442a8e8eef7f90401cd8a47973f8f2acaac39b9f",
+      "reference": {
+        "epsGaapDiluted": 1.5,
+        "revenue": 7938000000
+      },
+      "current": {
+        "epsGaapDiluted": null,
+        "revenue": null
+      },
+      "edgar": {
+        "epsGaapDiluted": null,
+        "revenue": null
+      },
+      "medianMs": {
+        "current": 279.22,
+        "edgar": 236.87
+      }
+    },
+    {
+      "ticker": "EMR",
+      "periodEnd": "2026-09-30",
+      "form": "10-K",
+      "secUrl": "https://www.sec.gov/Archives/edgar/data/32604/000003260426000054/emr-20260930.htm",
+      "sha256": "ea03eebf539cc9e0d5556680c85d1223d8d55cc404cde0f6a9534e72b3e5e8ee",
+      "reference": {
+        "epsGaapDiluted": 1.33,
+        "revenue": 5201000000
+      },
+      "current": {
+        "epsGaapDiluted": 1.33,
+        "revenue": null
+      },
+      "edgar": {
+        "epsGaapDiluted": 1.33,
+        "revenue": null
+      },
+      "medianMs": {
+        "current": 49.52,
+        "edgar": 42.0
+      }
+    },
+    {
+      "ticker": "HON",
+      "periodEnd": "2025-12-31",
+      "form": "10-K",
+      "secUrl": "https://www.sec.gov/Archives/edgar/data/773840/000077384026000013/hon-20251231.htm",
+      "sha256": "49d8ce3144debeba2021b9b9f92c81caf77fa9de6091c549d10d48cdd68447b7",
+      "reference": {
+        "epsGaapDiluted": -0.18,
+        "revenue": 9758000000.0
+      },
+      "current": {
+        "epsGaapDiluted": -0.18,
+        "revenue": null
+      },
+      "edgar": {
+        "epsGaapDiluted": -0.18,
+        "revenue": null
+      },
+      "medianMs": {
+        "current": 83.51,
+        "edgar": 75.01
+      }
+    },
+    {
+      "ticker": "HUBB",
+      "periodEnd": "2025-12-31",
+      "form": "10-K",
+      "secUrl": "https://www.sec.gov/Archives/edgar/data/48898/000162828026007500/hubb-20251231.htm",
+      "sha256": "4bd7fe2915e0885299503d03dcbb2b6c5262e5b91ecdada7efa49d8c12e87245",
+      "reference": {
+        "epsGaapDiluted": 4.19,
+        "revenue": 1492700000.0
+      },
+      "current": {
+        "epsGaapDiluted": 4.19,
+        "revenue": null
+      },
+      "edgar": {
+        "epsGaapDiluted": 4.19,
+        "revenue": null
+      },
+      "medianMs": {
+        "current": 54.1,
+        "edgar": 45.44
+      }
+    },
+    {
+      "ticker": "IT",
+      "periodEnd": "2025-12-31",
+      "form": "10-K",
+      "secUrl": "https://www.sec.gov/Archives/edgar/data/749251/000074925126000112/it-20251231.htm",
+      "sha256": "5133eeb125e52088054cf4deeea3385a741195be63dbb402a3d7995331010b53",
+      "reference": {
+        "epsGaapDiluted": 3.36,
+        "revenue": 1752570000
+      },
+      "current": {
+        "epsGaapDiluted": null,
+        "revenue": null
+      },
+      "edgar": {
+        "epsGaapDiluted": null,
+        "revenue": null
+      },
+      "medianMs": {
+        "current": 35.61,
+        "edgar": 31.14
+      }
+    },
+    {
+      "ticker": "IT",
+      "periodEnd": "2025-09-30",
+      "form": "10-Q",
+      "secUrl": "https://www.sec.gov/Archives/edgar/data/749251/000074925125000082/it-20250930.htm",
+      "sha256": "78d519fff76fc7c24bc79bca72c6ba92e2e28493f5598707a1433a3f084bd79e",
+      "reference": {
+        "epsGaapDiluted": 0.47,
+        "revenue": 1524072000.0
+      },
+      "current": {
+        "epsGaapDiluted": 0.47,
+        "revenue": 1524072000.0
+      },
+      "edgar": {
+        "epsGaapDiluted": 0.47,
+        "revenue": 1524072000.0
+      },
+      "medianMs": {
+        "current": 29.17,
+        "edgar": 27.34
+      }
+    },
+    {
+      "ticker": "KR",
+      "periodEnd": "2026-11-07",
+      "form": "10-Q",
+      "secUrl": "https://www.sec.gov/Archives/edgar/data/56873/000110465926136547/kr-20261107x10q.htm",
+      "sha256": "f0ce0e7919c55f6af13f601b8aea33e4442f87c2bdfc4cb4131f2293aa9262c9",
+      "reference": {
+        "epsGaapDiluted": 1.11,
+        "revenue": 34874000000
+      },
+      "current": {
+        "epsGaapDiluted": 1.11,
+        "revenue": null
+      },
+      "edgar": {
+        "epsGaapDiluted": 1.11,
+        "revenue": null
+      },
+      "medianMs": {
+        "current": 40.16,
+        "edgar": 32.6
+      }
+    },
+    {
+      "ticker": "LII",
+      "periodEnd": "2025-12-31",
+      "form": "10-K",
+      "secUrl": "https://www.sec.gov/Archives/edgar/data/1069202/000106920226000028/lii-20251231.htm",
+      "sha256": "6c18789d25e81230b27e106dd69b28f55d93ffd049bd0c31913dc6f2b5e8022e",
+      "reference": {
+        "epsGaapDiluted": 4.07,
+        "revenue": 1195000000.0
+      },
+      "current": {
+        "epsGaapDiluted": 4.07,
+        "revenue": 1195000000.0
+      },
+      "edgar": {
+        "epsGaapDiluted": 4.07,
+        "revenue": 1195000000.0
+      },
+      "medianMs": {
+        "current": 47.12,
+        "edgar": 38.72
+      }
+    },
+    {
+      "ticker": "LYV",
+      "periodEnd": "2025-09-30",
+      "form": "10-Q",
+      "secUrl": "https://www.sec.gov/Archives/edgar/data/1335258/000133525825000151/lyv-20250930.htm",
+      "sha256": "0a50f8089db9f6e32596bca98996094ee922a7abcf47878321da821f8f7b0d05",
+      "reference": {
+        "epsGaapDiluted": 0.73,
+        "revenue": 8499143000.0
+      },
+      "current": {
+        "epsGaapDiluted": 0.73,
+        "revenue": 8499143000.0
+      },
+      "edgar": {
+        "epsGaapDiluted": 0.73,
+        "revenue": 8499143000.0
+      },
+      "medianMs": {
+        "current": 28.54,
+        "edgar": 23.89
+      }
+    },
+    {
+      "ticker": "NEE",
+      "periodEnd": "2025-12-31",
+      "form": "10-K",
+      "secUrl": "https://www.sec.gov/Archives/edgar/data/753308/000075330826000015/nee-20251231.htm",
+      "sha256": "0c820c6677fb0ad6db735dfec9ebe20131798b2a353fe624ecbf56f479ba8d90",
+      "reference": {
+        "epsGaapDiluted": 0.73,
+        "revenue": 6500000000
+      },
+      "current": {
+        "epsGaapDiluted": null,
+        "revenue": null
+      },
+      "edgar": {
+        "epsGaapDiluted": null,
+        "revenue": null
+      },
+      "medianMs": {
+        "current": 87.7,
+        "edgar": 66.19
+      }
+    },
+    {
+      "ticker": "P",
+      "periodEnd": "2026-11-01",
+      "form": "10-Q",
+      "secUrl": "https://www.sec.gov/Archives/edgar/data/1474432/000147443226000114/pstg-20261101.htm",
+      "sha256": "f1268aea7437c9e1d3c0a1aa507dbcb42ad3f8950b59d4607c089492b24e1869",
+      "reference": {
+        "epsGaapDiluted": 0.29,
+        "revenue": 1459791000
+      },
+      "current": {
+        "epsGaapDiluted": 0.29,
+        "revenue": null
+      },
+      "edgar": {
+        "epsGaapDiluted": 0.29,
+        "revenue": null
+      },
+      "medianMs": {
+        "current": 25.22,
+        "edgar": 21.14
+      }
+    },
+    {
+      "ticker": "SATS",
+      "periodEnd": "2025-12-31",
+      "form": "10-K",
+      "secUrl": "https://www.sec.gov/Archives/edgar/data/1415404/000110465926021817/tmb-20251231x10k.htm",
+      "sha256": "3f98e5c3d9fb04d082e7b4a9447abe15efd4ccfb35a910fd83b26b6e38179e59",
+      "reference": {
+        "epsGaapDiluted": -4.19,
+        "revenue": 3796014000
+      },
+      "current": {
+        "epsGaapDiluted": null,
+        "revenue": null
+      },
+      "edgar": {
+        "epsGaapDiluted": null,
+        "revenue": null
+      },
+      "medianMs": {
+        "current": 120.77,
+        "edgar": 96.32
+      }
+    },
+    {
+      "ticker": "TKO",
+      "periodEnd": "2025-12-31",
+      "form": "10-K",
+      "secUrl": "https://www.sec.gov/Archives/edgar/data/1973266/000119312526071651/tko-20251231.htm",
+      "sha256": "8318d4cadf91e6dd4eb872bbb8998907cb47f0174f989cc3ce309c50b645b2fc",
+      "reference": {
+        "epsGaapDiluted": -0.08,
+        "revenue": 1037995000.0
+      },
+      "current": {
+        "epsGaapDiluted": -0.08,
+        "revenue": 1037995000.0
+      },
+      "edgar": {
+        "epsGaapDiluted": -0.08,
+        "revenue": 1037995000.0
+      },
+      "medianMs": {
+        "current": 82.83,
+        "edgar": 68.2
+      }
+    },
+    {
+      "ticker": "URI",
+      "periodEnd": "2025-12-31",
+      "form": "10-K",
+      "secUrl": "https://www.sec.gov/Archives/edgar/data/1067701/000106770126000007/uri-20251231.htm",
+      "sha256": "e5013e2b284318a61c8e9c4c9f53ee071b21bd01a7461ba50940c90c4527485d",
+      "reference": {
+        "epsGaapDiluted": 10.27,
+        "revenue": 4208000000.0
+      },
+      "current": {
+        "epsGaapDiluted": 10.27,
+        "revenue": 4208000000.0
+      },
+      "edgar": {
+        "epsGaapDiluted": 10.27,
+        "revenue": 4208000000.0
+      },
+      "medianMs": {
+        "current": 42.74,
+        "edgar": 36.53
+      }
+    }
+  ],
+  "networkConnections": 0
+}
