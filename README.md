@@ -1,6 +1,6 @@
 # 📈 S&P 500 Earnings Tracker
 
-[![GitHub Actions](https://github.com/ianhoutsai-afk/earnings-tracker/actions/workflows/main.yml/badge.svg)](https://github.com/ianhoutsai-afk/earnings-tracker/actions)
+[![GitHub Actions](https://github.com/ianhoutsai-afk/earnings-tracker/actions/workflows/nvda_history.yml/badge.svg)](https://github.com/ianhoutsai-afk/earnings-tracker/actions)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Deployment: GitHub Pages](https://img.shields.io/badge/Deployment-GitHub%20Pages-blue)](https://ianhoutsai-afk.github.io/earnings-tracker/)
 
@@ -71,7 +71,7 @@ The Worker returns HTTP 503 when `PROXY_TOKEN` is not configured and HTTP 401 wh
 
 Every tracked issuer now uses the same maximum-five-quarter policy. The website and active JSON files show newest first; original releases, filings, reporting-period ends and future calls remain separate. Five verified quarters cannot be displaced by an unverified candidate or a replayed old seed. Short histories remain short with an explanation.
 
-`python official_sync.py --full` checks every issuer using SEC submissions and original earnings exhibits, once per CIK. It validates explicit release dates and quarter identity, then reads matching quarterly inline-XBRL facts from official filings. NVIDIA keeps its independently verified newsroom adapter. The hourly **Official Quarterly History** workflow (registered file `nvda_history.yml`) checks the reporting window and stale/failed issuers; daily full runs also cover undated companies. Official public documents are cached and requests are paced. A configured proxy can fall back to direct official requests; no private data service is required.
+`python official_sync.py --full` checks every issuer using SEC submissions and original earnings exhibits, once per CIK. It validates explicit release dates and quarter identity, then reads matching quarterly inline-XBRL facts from official filings. NVIDIA keeps its independently verified newsroom adapter. The hourly **Official Quarterly History** workflow (registered file `nvda_history.yml`) checks the reporting window and stale/failed issuers; weekly full scans reconcile all issuers. See [incremental publishing and recovery](docs/incremental.md). Official public documents are cached and requests are paced. A configured proxy can fall back to direct official requests; no private data service is required.
 
 The main series and coverage counts use verified quarterly GAAP diluted EPS and USD revenue. When missing, the site can show a reviewed alternative with its own label and source. Basic EPS and continuing-operations EPS can appear in the latest row. Split-period figures, pro forma revenue and sensitivity scenarios appear only in history. These references never feed growth rates or replace the main series. An amended filing requires a new review. Missing or unsupported main-series facts remain blank; annual/YTD EPS and revenue components cannot substitute for a quarterly total. Legacy fiscal labels and dates are explicitly unverified, and their unsupported figures remain in storage/Git but are hidden on the site. Unknown-period forward estimates are withheld for every company. Each metric retains its own source through partial restatements.
 
@@ -97,7 +97,7 @@ See [source setup and known coverage boundaries](docs/official-source-setup.md),
 
 全站公司共用最多五季、最新在前的保留規則，資料檔與畫面都生效。新季度需有官方公布證據才入庫；已有五個核實季度時，未核實線索不會擠掉舊季。實際不足五筆者顯示缺漏，不捏造補滿。
 
-每小時的 **Official Quarterly History** 工作流程會檢查發報窗口及過期／失敗來源；每日完整掃描包含沒有預計日期的公司。依 CIK 合併共用來源，核對 SEC 原始業績公告的公布日、季度及匹配申報的季度 GAAP 數字。NVIDIA 保留官方新聞室來源。官方文件採快取與限速；代理失效時可改試官方直連。
+每小時的 **Official Quarterly History** 工作流程會檢查發報窗口及過期／失敗來源；每週全量核對，未排期公司最遲在上次檢查滿 24 小時後的下一次排程納入。詳見[增量發布及復原](docs/incremental.md)。依 CIK 合併共用來源，核對 SEC 原始業績公告的公布日、季度及匹配申報的季度 GAAP 數字。NVIDIA 保留官方新聞室來源。官方文件採快取與限速；代理失效時可改試官方直連。
 
 主序列、成長率及完整度統計沿用單季合併 GAAP 稀釋 EPS 與美元營收。若缺值，首頁及歷史頁可顯示另有標示的基本 EPS 或繼續營業單位稀釋 EPS。分段數字、備考營收及情境試算僅在歷史頁列示，均不回填主序列。更正申報須重新核對。
 

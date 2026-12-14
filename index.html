@@ -452,9 +452,12 @@
             if (!historyRequests.has(ticker)) {
                 historyRequests.set(ticker, fetchJson(`company-history/${encodeURIComponent(ticker)}.json`)
                     .then(payload => {
-                        if (!Array.isArray(payload.history)) throw new Error('Invalid company history');
+                        if ((payload.ticker && payload.ticker !== ticker) || !Array.isArray(payload.history)) throw new Error('Invalid company history');
                         historicalData[ticker] = payload.history;
-                        historyStatus[ticker] = payload.status;
+                        historyStatus[ticker] = {
+                            officialCheckedAt: appData.find(c => c.ticker === ticker)?.officialCheckedAt,
+                            ...payload.status,
+                        };
                     })
                     .finally(() => historyRequests.delete(ticker)));
             }
@@ -864,13 +867,13 @@
 
         async function init(retries = 3) {
             try {
-                if (document.querySelector('link[href="./tracker.css"]')) {
-                    const summary = await fetchJson('site-summary.json');
+                const summary = await fetchJson('site-summary.json').catch(() => null);
+                if (Array.isArray(summary?.companies) && summary.health) {
                     appData = summary.companies;
                     publicationHealth = summary.health;
                     lazyHistory = true;
                 } else {
-                    // Branch-based Pages and local checkouts still serve the unbundled data.
+                    // Older snapshots and local checkouts can still serve the aggregate files.
                     const [companies, history, status, mapping] = await Promise.all([
                         fetchJson('data.json'),
                         fetchJson('historical_data.json').catch(() => ({})),

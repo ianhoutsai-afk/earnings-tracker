@@ -285,6 +285,8 @@ def write_json_bundle(documents):
         for target, value in documents.items():
             target = Path(target)
             originals[target] = target.read_bytes() if target.exists() else None
+            if originals[target] is not None and json.loads(originals[target]) == value:
+                continue
             with tempfile.NamedTemporaryFile('w', encoding='utf-8', dir=target.parent,
                                              prefix=f'.{target.name}.', delete=False) as handle:
                 json.dump(value, handle, ensure_ascii=False, indent=2)

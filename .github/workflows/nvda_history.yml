@@ -2,7 +2,14 @@ name: Official Quarterly History
 
 on:
   schedule:
-    - cron: '17 * * * *'
+    - cron: '17 0,2-23 * * *'
+    - cron: '17 1 * * 1-6'
+    - cron: '17 1 * * 0'
+  workflow_call:
+    inputs:
+      full:
+        type: boolean
+        default: true
   workflow_dispatch:
     inputs:
       mode:
@@ -26,7 +33,7 @@ concurrency:
 jobs:
   official:
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    timeout-minutes: 75
     env:
       SEC_PROXY_URL: ${{ secrets.SEC_PROXY_URL }}
       PROXY_TOKEN: ${{ secrets.PROXY_TOKEN }}
@@ -41,7 +48,7 @@ jobs:
       - uses: actions/cache/restore@v4
         with:
           path: .sec_cache/official
-          key: sec-official-v1-${{ github.run_id }}
+          key: sec-official-v1-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: sec-official-v1-
       - name: Install dependencies
         run: python -m pip install lxml requests pandas yfinance
@@ -87,37 +94,65 @@ jobs:
           if not all(row['available'] for row in results):
               raise SystemExit('Official SEC connection unavailable; configuration values were not logged')
           PY
+      - name: Save pre-scan evidence and discover dates once daily
+        if: inputs.mode != 'preflight'
+        run: |
+          mkdir -p .sec_cache
+          python scripts/data_snapshot.py pack .sec_cache/before.zip
+          if [[ "${{ github.event.schedule }}" == "17 1 "* || "${{ inputs.full }}" == true ]]; then
+            python verified_history.py --scan
+          fi
       - name: Refresh officially verified quarterly history
         id: sync
         if: inputs.mode != 'preflight'
         continue-on-error: true
         run: |
-          if [[ "${{ inputs.full }}" == "true" ]]; then
+          if [[ "${{ inputs.full }}" == "true" || "${{ github.event.schedule }}" == "17 1 * * 0" ]]; then
             python official_sync.py --full
           else
             python official_sync.py
           fi
       - name: Validate publication bundle
         id: validate
-        if: ${{ !cancelled() && inputs.mode != 'preflight' }}
-        run: python validate_quarterly_data.py
+        if: ${{ !cancelled() && (steps.sync.outcome == 'success' || steps.sync.outcome == 'failure') }}
+        run: |
+          python validate_quarterly_data.py
+          python publication_guard.py
+          node --test test_*.mjs
+          node scripts/build-site.mjs . . --data-only
+          node scripts/verify-site.mjs .
       - name: Publish the verified snapshot
         if: ${{ !cancelled() && github.ref == 'refs/heads/main' && inputs.mode != 'preflight' && steps.publication.outcome == 'success' && steps.validate.outcome == 'success' }}
         env:
           GH_TOKEN: ${{ github.token }}
           PAGES_BUILD_TYPE: ${{ steps.publication.outputs.build_type }}
         run: bash scripts/publish-data.sh
+      - uses: actions/upload-artifact@v4
+        if: hashFiles('published-tag.txt') != ''
+        with:
+          name: published-snapshot
+          path: published-tag.txt
       - uses: actions/cache/save@v4
         if: ${{ always() && inputs.mode != 'preflight' }}
         with:
           path: .sec_cache/official
-          key: sec-official-v1-${{ github.run_id }}
+          key: sec-official-v1-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Keep check results for review
         if: ${{ always() && inputs.mode != 'preflight' }}
         uses: actions/upload-artifact@v4
         with:
           name: official-quarterly-check
-          path: official_scan_state.json
+          path: |
+            official_scan_state.json
+            .sec_cache/audit/*.json
+          include-hidden-files: true
+      - name: Check branch-based Pages after publication
+        if: steps.publication.outputs.build_type == 'legacy' && hashFiles('published-tag.txt') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          site=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .html_url)
+          python scripts/check-live.py "$site" --attempts 12
       - name: Fail visibly when an official source was unavailable
         if: steps.sync.outcome == 'failure'
         run: exit 1

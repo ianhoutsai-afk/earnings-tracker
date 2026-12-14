@@ -16,6 +16,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
   pages: read
 
 concurrency:
@@ -35,6 +36,12 @@ jobs:
         run: |
           build_type=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type)
           case "$build_type" in legacy|workflow) ;; *) exit 1 ;; esac
+          if [[ "$build_type" == workflow && "$GITHUB_EVENT_NAME" == workflow_run ]]; then
+            run_id="${{ github.event.workflow_run.id }}"
+            if [[ $(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id/artifacts" --jq '[.artifacts[] | select(.name=="published-snapshot")] | length') == 0 ]]; then
+              build_type=unchanged
+            fi
+          fi
           echo "build_type=$build_type" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v4
         if: steps.source.outputs.build_type == 'workflow'
@@ -52,10 +59,20 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           SNAPSHOT_TAG: ${{ inputs.snapshot_tag }}
         run: |
+          python -m pip install lxml
           bash scripts/release-data.sh restore
           python validate_quarterly_data.py --snapshot-date
           node scripts/build-site.mjs
+          node scripts/verify-site.mjs _site
           npx --yes tailwindcss@3.4.19 -c scripts/tailwind.config.cjs -i scripts/tailwind.css -o _site/tracker.css --minify
+      - uses: actions/upload-artifact@v4
+        if: steps.source.outputs.build_type == 'workflow'
+        with:
+          name: page-verification
+          path: |
+            _site/*.json
+            _site/company-history/
+            scripts/check-live.py
       - uses: actions/upload-pages-artifact@v4
         if: steps.source.outputs.build_type == 'workflow'
         with:
@@ -74,3 +91,10 @@ jobs:
     steps:
       - uses: actions/deploy-pages@v4
         id: deployment
+      - uses: actions/download-artifact@v4
+        with:
+          name: page-verification
+      - name: Compare deployed data with the built snapshot
+        env:
+          SITE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: python3 scripts/check-live.py "$SITE_URL" --root _site --attempts 10

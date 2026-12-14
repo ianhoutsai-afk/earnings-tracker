@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import tempfile
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
@@ -29,8 +30,27 @@ def restore(source: Path, root: Path):
         if not isinstance(json.loads(content), expected):
             raise ValueError(f"Unexpected JSON structure in {name}")
 
-    for name, content in contents.items():
-        (root / name).write_bytes(content)
+    # Validate the whole archive before replacing anything. Keep a local rollback
+    # copy until every rename succeeds, including during manual recovery.
+    with tempfile.TemporaryDirectory(dir=root) as work:
+        stage = Path(work)
+        original = {}
+        for name, content in contents.items():
+            (stage / name).write_bytes(content)
+            target = root / name
+            original[name] = target.read_bytes() if target.exists() else None
+        replaced = []
+        try:
+            for name in contents:
+                (stage / name).replace(root / name)
+                replaced.append(name)
+        except OSError:
+            for name in reversed(replaced):
+                if original[name] is None:
+                    (root / name).unlink(missing_ok=True)
+                else:
+                    (root / name).write_bytes(original[name])
+            raise
 
 
 if __name__ == "__main__":
