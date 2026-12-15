@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-type="software" data-radius="sharp" data-buttons="pill" data-motion="on" data-ground="sand">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -22,152 +22,150 @@
         }
     </script>
     <!-- /tailwind-source -->
-    <style>
-        ::-webkit-scrollbar { width: 8px; height: 8px; }
-        ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
-        .dark ::-webkit-scrollbar-thumb { background: #475569; }
-        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
-        .expand-row.hidden { display: none; }
-        .history-panel { width: min(calc(100vw - 2rem - 2px), 1198px); white-space: normal; }
-        @media (min-width: 768px) {
-            .history-panel { width: min(calc(100vw - 4rem - 2px), 1198px); }
-        }
-    </style>
+    <meta name="page-type" content="software">
+    <meta name="site-kind" content="software">
+    <meta name="theme-color" content="#102c24">
+    <meta name="description" content="Search S&amp;P 500 earnings dates, compare quarterly results and check SEC filings.">
+    <meta property="og:title" content="S&amp;P 500 Earnings Tracker">
+    <meta property="og:description" content="Search earnings dates and verified quarterly results by company.">
+    <link rel="preload" href="./assets/host-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="./assets/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="icon" href="./assets/mark.svg">
+    <link rel="stylesheet" href="./assets/motion/motion.css">
+    <link rel="stylesheet" href="./assets/design.css">
+    <script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+    <script type="module" src="./assets/motion/motion.js"></script>
+    <script type="module" src="./assets/moments/moments.js"></script>
 </head>
-<body class="bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100 p-4 md:p-8 font-sans">
-    <div class="max-w-[1200px] mx-auto">
-
-        <div class="flex flex-col md:flex-row justify-between items-center mb-6 gap-4">
-            <h1 data-i18n="app.title" class="text-3xl font-bold text-gray-800 dark:text-gray-100 tracking-tight">S&amp;P 500 Earnings Tracker</h1>
-            <div class="flex flex-wrap items-center gap-2">
-                <button id="export-watchlist-btn" data-i18n="watchlist.export" type="button" class="px-3 py-2 text-xs font-medium bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 border border-gray-200 dark:border-gray-700 rounded-lg shadow-sm hover:bg-gray-50 dark:hover:bg-gray-700 transition">
-                    Export watchlist
-                </button>
-                <button id="import-watchlist-btn" data-i18n="watchlist.import" type="button" class="px-3 py-2 text-xs font-medium bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 border border-gray-200 dark:border-gray-700 rounded-lg shadow-sm hover:bg-gray-50 dark:hover:bg-gray-700 transition">
-                    Import watchlist
-                </button>
-                <button id="import-watchlist-file-btn" data-i18n="watchlist.importFile" type="button" class="px-3 py-2 text-xs font-medium bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-sm">
-                    Import JSON
-                </button>
-                <input id="watchlist-file" type="file" accept=".json,application/json" hidden>
-                <button id="language-toggle" type="button" aria-label="Switch to Traditional Chinese" class="min-w-14 px-3 py-2 text-sm font-semibold bg-blue-600 text-white border border-blue-600 rounded-lg shadow-sm hover:bg-blue-700 hover:border-blue-700 transition">
-                    中文
-                </button>
-                <button id="theme-toggle" type="button" class="px-4 py-2 text-sm font-medium bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 border border-gray-200 dark:border-gray-700 rounded-lg shadow-sm hover:bg-gray-50 dark:hover:bg-gray-700 transition">
-                    🌙 Dark mode
-                </button>
-            </div>
-        </div>
-
-        <!-- 搜尋、排序與篩選工具列 -->
-        <div class="mb-4 bg-white dark:bg-gray-800 p-3 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm">
-            <div class="flex flex-col lg:flex-row lg:items-center gap-3">
-                <div class="relative flex-1 min-w-0">
-                    <label for="company-search" data-i18n="search.label" class="sr-only">Search by company name or ticker</label>
-                    <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
-                        <circle cx="11" cy="11" r="7"></circle>
-                        <path d="m20 20-3.5-3.5"></path>
-                    </svg>
-                    <input
-                        id="company-search"
-                        type="search"
-                        autocomplete="off"
-                        spellcheck="false"
-                        data-i18n-placeholder="search.placeholder"
-                        placeholder="Search by company name or ticker, for example Apple or AAPL"
-                        class="w-full bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 text-gray-800 dark:text-gray-200 text-sm rounded-lg focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 py-2 pl-10 pr-10 outline-none transition"
-                    >
-                    <button id="clear-search-btn" type="button" data-i18n-aria-label="search.clear" aria-label="Clear search" class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 items-center justify-center rounded-md text-gray-400 hover:text-gray-700 hover:bg-gray-200 dark:hover:text-gray-200 dark:hover:bg-gray-700 transition">
-                        <span aria-hidden="true">×</span>
-                    </button>
-                </div>
-
-                <div class="flex flex-col sm:flex-row sm:items-center gap-3">
-                    <div class="flex items-center gap-2">
-                        <label for="sort-select" data-i18n="sort.label" class="text-sm font-medium text-gray-600 dark:text-gray-400 whitespace-nowrap">Sort by:</label>
-                        <select id="sort-select" class="w-full sm:w-auto bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 text-gray-800 dark:text-gray-200 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 p-2 outline-none">
-                            <option value="countdown_asc" data-i18n="sort.countdownAsc">Report date (nearest first)</option>
-                            <option value="countdown_desc" data-i18n="sort.countdownDesc">Report date (farthest first)</option>
-                            <option value="alpha_asc" data-i18n="sort.alphaAsc">Ticker (A–Z)</option>
-                            <option value="alpha_desc" data-i18n="sort.alphaDesc">Ticker (Z–A)</option>
-                        </select>
+<body>
+    <!-- software / centred / white-mint-tiles / host / sharp / pill / nav-centre / ring / surface-pairs / sand / cursor-spotlight. Single application view. -->
+    <header class="nav">
+        <a href="#company-search" class="skip skip-link" data-i18n="search.label">Search by company name or ticker</a>
+        <div class="wrap nav-centre">
+            <div class="brand"><img src="assets/mark.svg" alt="" width="33" height="33">Earnings Tracker</div>
+            <nav>
+                <button id="calendar" aria-pressed="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 11h18"/></svg><span data-i18n="nav.calendar">Calendar</span></button>
+                <button id="star-filter-btn" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.5 3 6.2 6.8 1-4.9 4.8 1.2 6.8-6.1-3.2-6.1 3.2 1.2-6.8-4.9-4.8 6.8-1Z"/></svg><span data-i18n="nav.watch">Watchlist</span><span id="saved">0</span></button>
+            </nav>
+            <div class="utilities">
+                <button id="language-toggle" aria-label="Switch to Traditional Chinese">中文</button>
+                <button id="theme-toggle" data-i18n-aria-label="theme.toggle"><svg viewBox="0 0 24 24"><path d="M21 14A9.2 9.2 0 0 1 10 3a9.2 9.2 0 1 0 11 11Z"/></svg><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/></svg></button>
+                <details id="manage">
+                    <summary data-i18n-aria-label="nav.manage"><svg viewBox="0 0 24 24"><path d="M5 12h.1m6.9 0h.1m6.9 0h.1" stroke-width="3.5"/></svg></summary>
+                    <div>
+                        <strong data-i18n="nav.manage">Manage watchlist</strong>
+                        <button id="import-watchlist-btn" data-i18n="watchlist.import"></button>
+                        <button id="import-watchlist-file-btn" data-i18n="watchlist.importFile"></button>
+                        <button id="export-watchlist-btn" data-i18n="watchlist.export"></button>
+                        <input id="watchlist-file" type="file" accept=".json,application/json" hidden>
                     </div>
+                </details>
+            </div>
+        </div>
+    </header>
+    <main>
+    <section class="hero hero--centred" aria-labelledby="calendar-title" data-enter>
+        <div class="sky" data-moment="cursor-spotlight">
+            <div class="intro">
+                <div class="stamp">S&amp;P 500 <i></i> <span id="today"></span></div>
+                <h1 id="calendar-title" data-i18n="calendar.title">Earnings calendar</h1>
+            </div>
+        </div>
+        <div class="wrap app-frame">
+            <div class="week">
+                <button id="prev" disabled data-i18n-aria-label="week.prev"><svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button>
+                <div id="days"></div>
+                <button id="next" data-i18n-aria-label="week.next"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
+            </div>
+        </div>
+    </section>
+    <section class="results" aria-labelledby="results-heading">
+        <div class="wrap">
+            <h2 id="results-heading" class="sr-only" data-i18n="calendar.results">Company results</h2>
+            <div class="toolbar">
+                <div class="search" role="search">
+                    <svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+                    <label for="company-search" data-i18n="search.short">Search</label>
+                    <input id="company-search" type="search" data-i18n-aria-label="search.label" autocomplete="off" spellcheck="false" data-i18n-placeholder="search.placeholder" placeholder="Company or ticker">
+                    <button id="clear-search-btn" type="button" data-i18n-aria-label="search.clear" class="hidden">×</button>
+                </div>
+                <label class="picker"><svg viewBox="0 0 24 24"><path d="M3 6h18M6 12h12M9 18h6"/></svg>
+                    <span class="sr-only" data-i18n="sector.label"></span>
+                    <select id="sector-select"><option value="" data-i18n="sector.all">All sectors</option></select>
+                </label>
+                <label class="picker"><svg viewBox="0 0 24 24"><path d="M7 20V4m-4 4 4-4 4 4m6-4v16m-4-4 4 4 4-4"/></svg>
+                    <span class="sr-only" data-i18n="sort.label"></span>
+                    <select id="sort-select">
+                        <option value="countdown_asc" data-i18n="sort.countdownAsc">Report date (nearest first)</option>
+                        <option value="countdown_desc" data-i18n="sort.countdownDesc">Report date (farthest first)</option>
+                        <option value="alpha_asc" data-i18n="sort.alphaAsc">Ticker (A–Z)</option>
+                        <option value="alpha_desc" data-i18n="sort.alphaDesc">Ticker (Z–A)</option>
+                    </select>
+                </label>
+            </div>
+            <div class="filters">
+                <div role="group" data-i18n-aria-label="window.label">
+                    <button type="button" data-window="all" data-i18n="window.all" class="window-filter-btn">All</button>
+                    <button type="button" data-window="today" data-i18n="window.today" class="window-filter-btn">Today</button>
+                    <button type="button" data-window="thisWeek" data-i18n="window.thisWeek" class="window-filter-btn">This week</button>
+                    <button type="button" data-window="published" data-i18n="window.published" class="window-filter-btn">Released in the last 7 days</button>
+                    <button type="button" data-window="week" data-i18n="window.week" class="window-filter-btn">Next 7 days</button>
+                    <button type="button" data-window="month" data-i18n="window.month" class="window-filter-btn">Next 30 days</button>
+                </div>
+                <details id="quality">
+                    <summary><span id="search-status" aria-live="polite" data-i18n="search.loading"></span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.4"/></svg></summary>
+                    <p id="data-health"></p>
+                </details>
+            </div>
+            <p id="watchlist-feedback" aria-live="polite"></p>
+            <div class="ledger">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="uppercase tracking-wider">
+                            <th><span class="sr-only" data-i18n="table.watch">Watch</span></th>
+                            <th data-i18n="table.company" class="p-3 md:p-4 font-semibold">Company</th>
+                            <th data-i18n="table.reportDate" class="p-3 md:p-4 font-semibold">Next earnings event (New York)</th>
+                            <th data-i18n="table.latestEps" class="p-3 md:p-4 font-semibold whitespace-nowrap">Latest EPS</th>
+                            <th data-i18n="table.latestRevenue" class="p-3 md:p-4 font-semibold whitespace-nowrap">Latest verified revenue</th>
+                            <th data-i18n="table.sec" class="p-3 md:p-4 font-semibold text-center whitespace-nowrap">SEC filings</th>
+                        </tr>
+                    </thead>
+                    <tbody id="data-container" class="text-sm">
+                        <tr>
+                            <td colspan="6" data-i18n="table.loading" class="p-8 text-center text-gray-400">Loading data...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
 
-                    <button id="star-filter-btn" type="button" class="px-3 py-2 text-sm font-medium bg-white dark:bg-gray-900 text-gray-600 dark:text-gray-400 border border-gray-200 dark:border-gray-700 rounded-lg hover:bg-yellow-50 dark:hover:bg-yellow-900/20 hover:text-yellow-600 dark:hover:text-yellow-400 transition whitespace-nowrap">
-                        ⭐ Watchlist only
+            <!-- 分頁載入控制列 -->
+            <div id="pagination-bar" class="hidden mt-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-gray-500 dark:text-gray-400">
+                <span id="pagination-info"></span>
+                <div class="flex items-center gap-2">
+                    <button id="load-more-btn" type="button" data-i18n="pagination.loadMore" class="px-4 py-2 text-xs font-medium bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 border border-gray-200 dark:border-gray-700 rounded-lg shadow-sm hover:bg-gray-50 dark:hover:bg-gray-700 transition">
+                        Show 50 more
+                    </button>
+                    <button id="show-all-btn" type="button" class="px-4 py-2 text-xs font-medium bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 rounded-lg hover:bg-blue-100 dark:hover:bg-blue-900/50 transition">
+                        Show all
                     </button>
                 </div>
             </div>
-
-            <!-- 時間區間快速篩選 -->
-            <div class="mt-3 flex flex-wrap items-center gap-2" role="group" data-i18n-aria-label="window.label" aria-label="Time window filter">
-                <button type="button" data-window="all" data-i18n="window.all" class="window-filter-btn px-3 py-1 text-xs font-medium rounded-full border transition">All</button>
-                <button type="button" data-window="today" data-i18n="window.today" class="window-filter-btn px-3 py-1 text-xs font-medium rounded-full border transition">Today</button>
-                <button type="button" data-window="thisWeek" data-i18n="window.thisWeek" class="window-filter-btn px-3 py-1 text-xs font-medium rounded-full border transition">This week</button>
-                <button type="button" data-window="published" data-i18n="window.published" class="window-filter-btn px-3 py-1 text-xs font-medium rounded-full border transition">Released in the last 7 days</button>
-                <button type="button" data-window="week" data-i18n="window.week" class="window-filter-btn px-3 py-1 text-xs font-medium rounded-full border transition">Next 7 days</button>
-                <button type="button" data-window="month" data-i18n="window.month" class="window-filter-btn px-3 py-1 text-xs font-medium rounded-full border transition">Next 30 days</button>
-                <label for="sector-select" data-i18n="sector.label" class="ml-2 text-xs font-medium">Sector</label>
-                <select id="sector-select" class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg px-2 py-1 text-xs">
-                    <option value="" data-i18n="sector.all">All sectors</option>
-                </select>
-            </div>
-
-            <div class="mt-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 px-1">
-                <p id="search-status" data-i18n="search.loading" class="text-xs text-gray-500 dark:text-gray-400" aria-live="polite">
-                    Loading company data...
-                </p>
-                <p id="watchlist-feedback" class="text-xs text-blue-600 dark:text-blue-400 hidden" aria-live="polite"></p>
-            </div>
         </div>
-
-        <p id="data-health" class="mb-3 text-xs text-amber-700 dark:text-amber-300" aria-live="polite"></p>
-        <div class="w-full overflow-x-auto bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700">
-            <table class="w-full text-left border-collapse">
-                <thead>
-                    <tr class="border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-850 text-gray-500 dark:text-gray-400 text-xs uppercase tracking-wider">
-                        <th data-i18n="table.watch" class="p-3 md:p-4 font-semibold w-12 text-center whitespace-nowrap">Watch</th>
-                        <th data-i18n="table.company" class="p-3 md:p-4 font-semibold">Company</th>
-                        <th data-i18n="table.reportDate" class="p-3 md:p-4 font-semibold">Next earnings event (New York)</th>
-                        <th data-i18n="table.latestEps" class="p-3 md:p-4 font-semibold whitespace-nowrap">Latest verified EPS</th>
-                        <th data-i18n="table.latestRevenue" class="p-3 md:p-4 font-semibold whitespace-nowrap">Latest verified revenue</th>
-                        <th data-i18n="table.sec" class="p-3 md:p-4 font-semibold text-center whitespace-nowrap">SEC filings</th>
-                    </tr>
-                </thead>
-                <tbody id="data-container" class="text-sm">
-                    <tr>
-                        <td colspan="6" data-i18n="table.loading" class="p-8 text-center text-gray-400">Loading data...</td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-
-        <!-- 分頁載入控制列 -->
-        <div id="pagination-bar" class="hidden mt-4 flex flex-col sm:flex-row items-center justify-between gap-3 px-2 text-xs text-gray-500 dark:text-gray-400">
-            <span id="pagination-info"></span>
-            <div class="flex items-center gap-2">
-                <button id="load-more-btn" type="button" data-i18n="pagination.loadMore" class="px-4 py-2 text-xs font-medium bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 border border-gray-200 dark:border-gray-700 rounded-lg shadow-sm hover:bg-gray-50 dark:hover:bg-gray-700 transition">
-                    Show 50 more
-                </button>
-                <button id="show-all-btn" type="button" class="px-4 py-2 text-xs font-medium bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 rounded-lg hover:bg-blue-100 dark:hover:bg-blue-900/50 transition">
-                    Show all
-                </button>
-            </div>
-        </div>
-    </div>
-
+    </section>
+    </main>
     <script type="module">
         import {
             createLanguageController,
             historyFilingKey,
             historyStatusKey,
             restoreExpandedTickers,
-        } from './i18n.mjs?v=quarterly-status-1';
+        } from './i18n.mjs?v=calendar-1';
         import {
             selectHistory, fiscalQuarterLabel, calendarCountdown,
             nextCompanyEvent, quarterlyMetrics, displayReference, publicationCounts, newYorkDate, matchesEarningsWindow, quarterSeries, quarterGrowth,
         } from './quarterly-history.mjs?v=quarterly-status-1';
+
+        import { eventWeek } from './assets/calendar.mjs';
 
         const THEME_STORAGE_KEY = 'earningsTrackerTheme';
         const PAGE_SIZE = 50;
@@ -192,7 +190,7 @@
         function updateThemeToggleLabel() {
             const btn = document.getElementById('theme-toggle');
             const isDark = document.documentElement.classList.contains('dark');
-            btn.textContent = isDark ? t('theme.darkLabel') : t('theme.lightLabel');
+            btn.title = t(isDark ? 'theme.darkLabel' : 'theme.lightLabel');
         }
 
         function applyStaticTranslations() {
@@ -251,21 +249,21 @@
             if (countdown === null || countdown === undefined) return '';
 
             if (countdown === 0) {
-                return `<span class="ml-2 inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400 border border-red-200 dark:border-red-800">${escapeHtml(t('countdown.today'))}</span>`;
+                return `<span class="bg-red-100 inline-flex items-center px-2 py-0.5 rounded text-xs font-medium">${escapeHtml(t('countdown.today'))}</span>`;
             }
 
             if (countdown > 0 && countdown <= 7) {
                 const label = countdown === 1
                     ? t('countdown.day')
                     : t('countdown.days', { count: countdown });
-                return `<span class="ml-2 inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-400 border border-orange-200 dark:border-orange-800">${escapeHtml(label)}</span>`;
+                return `<span class="bg-orange-100 inline-flex items-center px-2 py-0.5 rounded text-xs font-medium">${escapeHtml(label)}</span>`;
             }
 
             if (countdown > 7) {
-                return `<span class="ml-2 inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400 border border-blue-200 dark:border-blue-800">${escapeHtml(t('countdown.days', { count: countdown }))}</span>`;
+                return `<span class="bg-blue-100 inline-flex items-center px-2 py-0.5 rounded text-xs font-medium">${escapeHtml(t('countdown.days', { count: countdown }))}</span>`;
             }
 
-            return `<span class="ml-2 inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-400 border border-gray-200 dark:border-gray-700">${escapeHtml(t('countdown.published'))}</span>`;
+            return `<span class="bg-gray-100 inline-flex items-center px-2 py-0.5 rounded text-xs font-medium">${escapeHtml(t('countdown.published'))}</span>`;
         }
 
         function getHistory(ticker) {
@@ -300,7 +298,7 @@
                             return `<li class="flex-1 min-w-0 text-center text-xs">
                                 <div class="relative h-14" aria-hidden="true">
                                     <span class="absolute inset-x-0 border-t border-gray-300 dark:border-gray-500" style="top:${zero}%"></span>
-                                    ${row.value === null ? '' : `<span class="absolute inset-x-[24%] rounded-sm bg-blue-500 dark:bg-blue-400" style="top:${start}%;height:${height}%"></span>`}
+                                    ${row.value === null ? '' : `<span class="trend-bar absolute inset-x-[24%] rounded-sm" style="top:${start}%;height:${height}%"></span>`}
                                 </div>
                                 <span class="block mt-1 break-words">${escapeHtml(row.displayValue)}</span>
                                 <span class="block mt-0.5 text-gray-500 dark:text-gray-400">${escapeHtml(row.label)}</span>
@@ -350,11 +348,11 @@
                         ${escapeHtml(t(alt ? 'reference.' + alt.basis : 'earnings.gaapQuarterEps'))}
                     </div>`;
                 cardsHtml += `
-                    <div class="bg-white dark:bg-gray-800 p-5 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 flex flex-col items-center text-center h-full">
+                    <div class="quarter-card p-4 rounded-xl border flex flex-col items-center text-center h-full">
                         <span class="text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider mb-3 ${
                             isAnnualFiling
-                                ? 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400'
-                                : 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400'
+                                ? 'filing-annual'
+                                : 'filing-quarter'
                         }">
                             ${escapeHtml(filingLabel)}
                         </span>
@@ -364,7 +362,7 @@
                         </div>
 
                         <div class="text-xs text-gray-500 dark:text-gray-400 mb-3">
-                            📅 ${escapeHtml(t(verifiedRelease ? 'history.released' : 'history.legacyDate', { date: h.date }))}
+                            ${escapeHtml(t(verifiedRelease ? 'history.released' : 'history.legacyDate', { date: h.date }))}
                         </div>
                         ${h.filingDate ? `<div class="text-xs text-gray-500 dark:text-gray-400 mb-2">${escapeHtml(t('history.filed', { date: h.filingDate }))}</div>` : ''}
                         ${h.periodEnd ? `<div class="text-xs text-gray-500 dark:text-gray-400 mb-2">${escapeHtml(t('earnings.periodEnd', { date: h.periodEnd }))}</div>` : ''}
@@ -382,20 +380,20 @@
 
                         ${referenceUrl ? `
                             <a href="${escapeHtml(referenceUrl)}" target="_blank" rel="noopener noreferrer"
-                               class="mb-2 text-xs font-medium text-blue-600 dark:text-blue-400 underline">${escapeHtml(t('reference.source'))}</a>
+                               class="mb-2 text-xs font-medium underline">${escapeHtml(t('reference.source'))}</a>
                         ` : ''}
                         ${releaseUrl && releaseUrl !== referenceUrl ? `
                             <a href="${escapeHtml(releaseUrl)}" target="_blank" rel="noopener noreferrer"
-                               class="mb-2 text-xs font-medium text-blue-600 dark:text-blue-400 underline">
+                               class="mb-2 text-xs font-medium underline">
                                 ${escapeHtml(t('earnings.releaseSource'))}
                             </a>
                         ` : ''}
                         ${epsSourceUrl && revenueSourceUrl && epsSourceUrl !== revenueSourceUrl ? `
-                            <a href="${escapeHtml(epsSourceUrl)}" target="_blank" rel="noopener noreferrer" class="mb-2 text-xs font-medium text-blue-600 dark:text-blue-400 underline">${escapeHtml(t('history.epsSource'))}</a>
-                            <a href="${escapeHtml(revenueSourceUrl)}" target="_blank" rel="noopener noreferrer" class="mb-2 text-xs font-medium text-blue-600 dark:text-blue-400 underline">${escapeHtml(t('history.revenueSource'))}</a>
+                            <a href="${escapeHtml(epsSourceUrl)}" target="_blank" rel="noopener noreferrer" class="mb-2 text-xs font-medium underline">${escapeHtml(t('history.epsSource'))}</a>
+                            <a href="${escapeHtml(revenueSourceUrl)}" target="_blank" rel="noopener noreferrer" class="mb-2 text-xs font-medium underline">${escapeHtml(t('history.revenueSource'))}</a>
                         ` : metricSourceUrl && metricSourceUrl !== releaseUrl && metricSourceUrl !== referenceUrl ? `
                             <a href="${escapeHtml(metricSourceUrl)}" target="_blank" rel="noopener noreferrer"
-                               class="mb-2 text-xs font-medium text-blue-600 dark:text-blue-400 underline">
+                               class="mb-2 text-xs font-medium underline">
                                 ${escapeHtml(t('earnings.metricSource'))}
                             </a>
                         ` : ''}
@@ -404,7 +402,7 @@
                             secUrl
                                 ? `
                                     <a href="${escapeHtml(secUrl)}" target="_blank" rel="noopener noreferrer"
-                                       class="mt-auto inline-flex items-center justify-center w-full px-3 py-2 text-xs font-medium text-blue-600 bg-blue-50 dark:bg-blue-900/20 dark:text-blue-400 rounded-lg hover:bg-blue-100 dark:hover:bg-blue-900/40 transition-colors">
+                                       class="source-link mt-auto inline-flex items-center justify-center w-full px-3 py-2 text-xs font-medium">
                                         ${escapeHtml(t('sec.original'))}
                                     </a>
                                 `
@@ -468,9 +466,7 @@
 
             const open = row.classList.contains('hidden');
             row.classList.toggle('hidden', !open);
-            icon.textContent = open ? '▲' : '▼';
-            ['bg-blue-100', 'text-blue-600', 'dark:bg-blue-900', 'dark:text-blue-400']
-                .forEach(name => icon.classList.toggle(name, open));
+            icon.classList.toggle('open', open);
             row.previousElementSibling?.querySelector('.history-toggle-btn')
                 ?.setAttribute('aria-expanded', String(open));
             if (!open || row.dataset.rendered) return;
@@ -499,12 +495,12 @@
             const raw = String(bmoAmc || '').trim();
             const upper = raw.toUpperCase();
             if (raw.includes('☀️') || upper === 'BMO') {
-                return `<span class="ml-1.5 inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium bg-amber-50 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300 border border-amber-200 dark:border-amber-800">${escapeHtml(t('timing.bmo'))}</span>`;
+                return `<span class="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium">${escapeHtml(t('timing.bmo'))}</span>`;
             }
             if (raw.includes('🌙') || upper === 'AMC') {
-                return `<span class="ml-1.5 inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium bg-indigo-50 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">${escapeHtml(t('timing.amc'))}</span>`;
+                return `<span class="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium">${escapeHtml(t('timing.amc'))}</span>`;
             }
-            return `<span class="ml-1.5 inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-300">${escapeHtml(t('timing.tbd'))}</span>`;
+            return `<span class="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium">${escapeHtml(t('timing.tbd'))}</span>`;
         }
 
         function companyEventHtml(company) {
@@ -518,60 +514,83 @@
                 <div class="flex items-center flex-wrap gap-y-1">
                     <span>${escapeHtml(event.date)}</span>
                     ${timingHtml}
+                    <span class="countdown">${getCountdownBadgeHtml(companyCountdown(company))}</span>
                 </div>
                 <div class="mt-1 text-xs text-gray-500 dark:text-gray-400">
                     ${safeUrl
-                        ? `<a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" class="underline text-blue-600 dark:text-blue-400">${escapeHtml(label)}</a>`
+                        ? `<a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" class="underline">${escapeHtml(label)}</a>`
                         : escapeHtml(label)}
                 </div>
             `;
         }
 
-        function updateStarFilterBtn() {
-            const btn = document.getElementById('star-filter-btn');
+        let weekOffset = 0;
+        let selectedDate = '';
 
-            if (starFilterActive) {
-                btn.classList.add(
-                    'bg-yellow-100',
-                    'dark:bg-yellow-900/30',
-                    'text-yellow-700',
-                    'dark:text-yellow-300',
-                    'border-yellow-300',
-                    'dark:border-yellow-700'
-                );
-                btn.classList.remove(
-                    'bg-white',
-                    'dark:bg-gray-900',
-                    'text-gray-600',
-                    'dark:text-gray-400'
-                );
-                btn.textContent = t('filter.showAll');
-            } else {
-                btn.classList.remove(
-                    'bg-yellow-100',
-                    'dark:bg-yellow-900/30',
-                    'text-yellow-700',
-                    'dark:text-yellow-300',
-                    'border-yellow-300',
-                    'dark:border-yellow-700'
-                );
-                btn.classList.add(
-                    'bg-white',
-                    'dark:bg-gray-900',
-                    'text-gray-600',
-                    'dark:text-gray-400'
-                );
-                btn.textContent = t('filter.onlyFavorites');
-            }
+        function renderWeek(companies, today) {
+            document.getElementById('prev').disabled = weekOffset === 0;
+            const week = eventWeek(companies, today, weekOffset);
+            const format = options => new Intl.DateTimeFormat(currentLanguage, { ...options, timeZone: 'UTC' });
+            const full = format({ year: 'numeric', month: 'short', day: 'numeric' });
+            const weekday = format({ weekday: 'short' });
+            const short = format({ month: 'short', day: 'numeric' });
+            const day = format({ day: 'numeric' });
+            const month = format({ month: 'short', year: 'numeric' });
+            const days = document.getElementById('days');
+            document.getElementById('today').textContent = full.format(new Date(today)) + ' · ' + t('week.zone');
+            days.parentElement.dataset.month = month.formatRange(new Date(week[0].date), new Date(week.at(-1).date));
+            week.forEach(({ date, count }, i) => {
+                const start = new Date(date);
+                const button = days.children[i] || days.appendChild(document.createElement('button'));
+                const label = t(count === 1 ? 'week.one' : 'week.count', { count });
+                button.dataset.date = date;
+                button.setAttribute('aria-label', full.format(start) + ', ' + label);
+                button.setAttribute('aria-pressed', String(selectedDate === date));
+                button.setAttribute('aria-current', date === today ? 'date' : 'false');
+                button.innerHTML = `<span>${weekday.format(start)}</span><b><span>${short.format(start)}</span><span>${day.format(start)}</span></b>
+                    <small>${label}</small><em>${count}</em>`;
+            });
+        }
+
+        function updateStarFilterBtn() {
+            document.getElementById('calendar').setAttribute('aria-pressed', String(!starFilterActive));
+            document.getElementById('star-filter-btn').setAttribute('aria-pressed', String(starFilterActive));
+            document.getElementById('saved').textContent = getStarredTickers().length;
         }
 
         function updateWindowFilterBtns() {
             document.querySelectorAll('.window-filter-btn').forEach(btn => {
-                const isActive = btn.dataset.window === windowFilter;
-                if (isActive) {
-                    btn.className = 'window-filter-btn px-3 py-1 text-xs font-semibold rounded-full border bg-blue-600 text-white border-blue-600 transition';
-                } else {
-                    btn.className = 'window-filter-btn px-3 py-1 text-xs font-medium rounded-full border bg-gray-50 dark:bg-gray-900 text-gray-600 dark:text-gray-300 border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-700 transition';
+                btn.setAttribute('aria-pressed', String(!selectedDate && btn.dataset.window === windowFilter));
+            });
+        }
+
+        function selectDay(date, offset) {
+            weekOffset = offset;
+            selectedDate = date;
+            windowFilter = 'all';
+            updateWindowFilterBtns();
+            applySort();
+        }
+
+        document.getElementById('days').addEventListener('click', event => {
+            const date = event.target.closest('button')?.dataset.date;
+            if (date) selectDay(date === selectedDate ? '' : date, weekOffset);
+        });
+        document.getElementById('prev').onclick = () => selectDay('', weekOffset - 1);
+        document.getElementById('next').onclick = () => selectDay('', weekOffset + 1);
+        document.getElementById('calendar').onclick = () => {
+            starFilterActive = false;
+            updateStarFilterBtn();
+            selectDay('', 0);
+        };
+        for (const panel of document.querySelectorAll('details')) {
+            document.addEventListener('click', event => {
+                if (!panel.contains(event.target) || event.target.closest('button')) panel.open = false;
+            });
+            panel.addEventListener('keydown', event => {
+                if (event.key === 'Escape') {
+                    panel.open = false;
+                    panel.querySelector('summary').focus();
                 }
             });
         }
@@ -699,10 +718,6 @@
             visibleData.forEach(company => {
                 const isStarred =
                     localStorage.getItem(`star_${company.ticker}`) === 'true';
-                const starIcon = isStarred ? '⭐' : '☆';
-
-                const countdown = companyCountdown(company);
-                const badgeHtml = getCountdownBadgeHtml(countdown);
 
                 const latestRecord = company.latestRecord;
                 const hasHistory = Boolean(latestRecord);
@@ -719,48 +734,40 @@
 
                 const secBtnHtml = hasHistory
                     ? `
-                        <button type="button" data-ticker="${escapeHtml(company.ticker)}" aria-expanded="false" aria-controls="history-${escapeHtml(company.ticker)}" class="history-toggle-btn px-3 py-1.5 rounded bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 transition flex items-center justify-center mx-auto text-gray-600 dark:text-gray-300 text-xs font-medium">
+                        <button type="button" data-ticker="${escapeHtml(company.ticker)}" aria-label="${escapeHtml(t('sec.view') + ' · ' + company.ticker)}" aria-expanded="false" aria-controls="history-${escapeHtml(company.ticker)}" class="history-toggle-btn">
                             ${escapeHtml(t('sec.view'))}
-                            <span id="icon-${escapeHtml(company.ticker)}" class="ml-1 w-5 h-5 flex items-center justify-center rounded transition-colors">▼</span>
+                            <span id="icon-${escapeHtml(company.ticker)}" class="chevron"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span>
                         </button>
                     `
                     : `<span class="text-xs text-gray-400">${escapeHtml(t('sec.noData'))}</span>`;
 
                 const tr = document.createElement('tr');
-                tr.className =
-                    'border-b border-gray-100 dark:border-gray-700/50 hover:bg-gray-50 dark:hover:bg-gray-700/30 transition-colors duration-150';
+                tr.className = 'company';
 
                 tr.innerHTML = `
-                    <td class="p-3 md:p-4 text-center whitespace-nowrap">
-                        <button type="button" class="star-btn text-lg select-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-yellow-400 rounded px-1" data-ticker="${escapeHtml(company.ticker)}" aria-pressed="${isStarred}" aria-label="${escapeHtml(t('watchlist.toggleAria', { ticker: company.ticker }))}">
-                            ${starIcon}
+                    <td>
+                        <button type="button" class="star-btn" data-ticker="${escapeHtml(company.ticker)}" aria-pressed="${isStarred}" aria-label="${escapeHtml(t('watchlist.toggleAria', { ticker: company.ticker }))}">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.5 3 6.2 6.8 1-4.9 4.8 1.2 6.8-6.1-3.2-6.1 3.2 1.2-6.8-4.9-4.8 6.8-1Z"/></svg>
                         </button>
                     </td>
-                    <td class="p-3 md:p-4 min-w-[200px] max-w-[300px] whitespace-normal">
-                        <div class="flex flex-wrap items-center gap-x-1.5 gap-y-1">
-                            <span class="font-bold text-gray-900 dark:text-gray-100">
-                                ${escapeHtml(company.name || company.ticker)}
-                            </span>
-                            <span class="text-gray-500 dark:text-gray-400 text-xs">
-                                (${escapeHtml(company.ticker)})
-                            </span>
-                            ${badgeHtml}
-                        </div>
+                    <td>
+                        <strong>${escapeHtml(company.ticker)}</strong>
+                        <div class="sub">${escapeHtml(company.name || company.ticker)}</div>
                         ${company.tickerIdentityStatus === 'historical_alias' ? `<div class="mt-1 text-xs text-amber-700 dark:text-amber-300">${escapeHtml(t('history.renamedTicker', { tickers: (company.officialCurrentTickers || []).join(', ') }))}</div>` : company.tickerIdentityStatus === 'unconfirmed' ? `<div class="mt-1 text-xs text-amber-700 dark:text-amber-300">${escapeHtml(t('history.tickerUnconfirmed'))}</div>` : ''}
-                        ${latestRecord ? `<div class="mt-1.5 text-xs font-medium text-gray-500 dark:text-gray-400">${escapeHtml(latestLabel && latestRecord.verificationStatus === 'official_verified' ? t('history.latest', { quarter: latestLabel, date: latestRecord.date }) : t('history.latestUnverified', { date: latestRecord.date }))}</div>` : ''}
                     </td>
-                    <td class="p-3 md:p-4 min-w-[150px] whitespace-normal text-gray-800 dark:text-gray-300 font-medium">
-                        ${companyEventHtml(company)}
+                    <td>
+                        <div class="event">${companyEventHtml(company)}</div>
                     </td>
-                    <td class="p-3 md:p-4 whitespace-nowrap text-gray-800 dark:text-gray-200 font-semibold">
+                    <td data-label="${escapeHtml(t('table.latestEps'))}">
                         ${escapeHtml(latestAlt?.eps ?? latestMetrics.eps)}
                         ${latestAlt?.eps ? `<div class="mt-1 text-xs text-amber-700 dark:text-amber-300">${escapeHtml(t('reference.' + latestAlt.basis))}</div>` : ''}
                         ${latestBadge}
                     </td>
-                    <td class="p-3 md:p-4 whitespace-nowrap text-gray-800 dark:text-gray-200 font-semibold">
+                    <td data-label="${escapeHtml(t('table.latestRevenue'))}">
                         ${escapeHtml(latestMetrics.revenue)}
+                        ${latestRecord ? `<div class="sub">${escapeHtml(latestRecord.date)}</div>` : ''}
                     </td>
-                    <td class="p-3 md:p-4 text-center whitespace-nowrap">${secBtnHtml}</td>
+                    <td>${secBtnHtml}</td>
                 `;
 
                 const trExpand = document.createElement('tr');
@@ -790,10 +797,14 @@
 
             const today = newYorkDate();
             filtered = filtered.filter(company =>
-                matchesEarningsWindow(company, windowFilter, today)
-                && (!sectorFilter || (company.sector || 'unknown') === sectorFilter)
+                (!sectorFilter || (company.sector || 'unknown') === sectorFilter)
                 && companyMatchesSearch(company, searchQuery)
             );
+
+            renderWeek(filtered, today);
+            filtered = filtered.filter(company => selectedDate
+                ? nextCompanyEvent(company, today).date === selectedDate
+                : matchesEarningsWindow(company, windowFilter, today));
 
             if (sortValue === 'countdown_asc') {
                 filtered.sort((a, b) => {
@@ -833,6 +844,7 @@
                 );
             }
 
+            updateStarFilterBtn();
             currentFilteredData = filtered;
             updateSearchUi(filtered.length);
             renderTable(filtered);
@@ -976,7 +988,7 @@
             document
                 .getElementById('star-filter-btn')
                 .addEventListener('click', () => {
-                    starFilterActive = !starFilterActive;
+                    starFilterActive = true;
                     updateStarFilterBtn();
                     applySort(true);
                 });
@@ -988,6 +1000,8 @@
 
             document.querySelectorAll('.window-filter-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
+                    selectedDate = '';
+                    weekOffset = 0;
                     windowFilter = btn.dataset.window || 'all';
                     updateWindowFilterBtns();
                     applySort(true);
@@ -1051,14 +1065,13 @@
                     const key = `star_${ticker}`;
                     if (localStorage.getItem(key) === 'true') {
                         localStorage.removeItem(key);
-                        starBtn.textContent = '☆';
                         starBtn.setAttribute('aria-pressed', 'false');
                         if (starFilterActive) applySort(false);
                     } else {
                         localStorage.setItem(key, 'true');
-                        starBtn.textContent = '⭐';
                         starBtn.setAttribute('aria-pressed', 'true');
                     }
+                    updateStarFilterBtn();
                     return;
                 }
 
