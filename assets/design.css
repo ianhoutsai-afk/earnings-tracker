@@ -188,7 +188,7 @@ nav button[aria-pressed="true"] {
 }
 .utilities {
   justify-self: end;
-  gap: 3px;
+  gap: 6px;
 }
 .utilities button,
 .utilities summary {
@@ -198,9 +198,33 @@ nav button[aria-pressed="true"] {
 #language-toggle {
   font-size: 13px;
 }
+/* Preserve control layout even when a reset restores native summary markers. */
+#manage > summary,
+#quality > summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  list-style: none;
+}
+#manage > summary::marker,
+#quality > summary::marker {
+  content: "";
+}
+#manage > summary::-webkit-details-marker,
+#quality > summary::-webkit-details-marker {
+  display: none;
+}
+#manage > summary {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+}
+#manage > summary svg {
+  width: 20px;
+  height: 20px;
+}
 .dark #theme-toggle svg:first-child,
-html:not(.dark) #theme-toggle svg:last-child,
-summary::-webkit-details-marker {
+html:not(.dark) #theme-toggle svg:last-child {
   display: none;
 }
 details {
@@ -264,8 +288,11 @@ h1 {
   font-size: clamp(42px, 4.55vw, 72px);
   line-height: 1.09;
   font-weight: 500;
-  letter-spacing: -0.037em;
+  letter-spacing: -0.025em;
   margin: 11px auto 0;
+}
+:lang(zh-TW):is(h1, nav button, .window-filter-btn) {
+  letter-spacing: 0.035em;
 }
 .app-frame {
   position: relative;
@@ -290,63 +317,61 @@ h1 {
   width: 44px;
   flex: none;
 }
-/* Reserve room for dates before the company snapshot arrives. */
+/* Only an explicit date filter receives the dark fill. */
 #days {
-  min-height: 89px;
+  --day-bg: #edf6f1;
+  --day-ink: #16372c;
+  --day-label: #405e53;
+  --day-selected: #153f32;
+  min-height: 96px;
+  min-width: 0;
   flex: 1;
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 4px;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+}
+.dark #days {
+  --day-bg: #c2dfd2;
+  --day-selected: #214d3f;
 }
 #days button {
   position: relative;
   flex-direction: column;
-  gap: 2px;
+  gap: 6px;
   border-radius: 8px;
-  padding: 10px 0;
-  color: var(--muted);
+  padding: 12px 0;
+  color: var(--day-label);
+  background: var(--day-bg);
   font-size: 13px;
-}
-#days button:not(:first-child):before {
-  content: "";
-  position: absolute;
-  left: -2px;
-  height: 56%;
-  border-left: 1px solid var(--line);
+  line-height: 1.25;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+  transform: none;
 }
 #days b {
-  color: var(--ink);
-  font-size: 21px;
-  font-weight: 550;
-  letter-spacing: -0.035em;
+  color: var(--day-ink);
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: 0;
 }
 #days small {
-  font-size: 12px;
-  font-weight: 400;
+  font-size: 13px;
+  font-weight: 500;
 }
 #days em {
   display: none;
 }
-#days [aria-current="date"] {
-  background: var(--tint);
-  color: var(--green);
-}
-#days [aria-current="date"] > span:before {
-  content: "";
-  display: inline-block;
-  width: 6px;
-  height: 6px;
-  margin-right: 5px;
-  vertical-align: 2px;
-  background: var(--green);
-  border-radius: 50%;
-}
-#days [aria-pressed="true"],
 #days button:hover {
-  background: var(--p-accent);
-  color: #124231;
-  --ink: #12251e;
-  --green: #106949;
+  box-shadow: inset 0 0 0 2px #639982;
+}
+#days button[aria-pressed="true"] {
+  background: var(--day-selected);
+  color: #d7f8e8;
+  --day-ink: #ffffff;
+  box-shadow: inset 0 0 0 1px #72bb99;
+}
+#days button:focus-visible {
+  outline-offset: 1px;
 }
 .toolbar {
   margin: 30px 0 14px;
@@ -707,7 +732,7 @@ input::-webkit-search-cancel-button {
   }
   #days {
     min-height: 72px;
-    gap: 0;
+    gap: 4px;
   }
   #days button {
     font-size: 11px;
@@ -717,8 +742,7 @@ input::-webkit-search-cancel-button {
   #days b {
     font-size: 14px;
   }
-  #days small,
-  #days [aria-current="date"] > span:before {
+  #days small {
     display: none;
   }
   #days em {
@@ -868,8 +892,8 @@ input::-webkit-search-cancel-button {
     margin-inline: calc((100% - 100vw) / 2);
     border-radius: 0;
   }
-  #days button {
-    min-width: 44px;
+  #days {
+    gap: 2px;
   }
 }
 
