@@ -1,4 +1,4 @@
-import { mkdir, readFile, writeFile, copyFile } from 'node:fs/promises';
+import { cp, mkdir, readFile, writeFile, copyFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { selectHistory, publicationCounts } from '../quarterly-history.mjs';
 
@@ -38,6 +38,7 @@ for (const name of ['data.json', 'historical_data.json', 'history_status.json', 
   await copyFile(join(root, name), join(output, name));
 }
 
+await cp(join(root, 'assets'), join(output, 'assets'), { recursive: true });
 const html = await readFile(join(root, 'index.html'), 'utf8');
 const sourceStyles = /<!-- tailwind-source -->[\s\S]*?<!-- \/tailwind-source -->/;
 if (!sourceStyles.test(html)) throw new Error('Tailwind source block missing');
