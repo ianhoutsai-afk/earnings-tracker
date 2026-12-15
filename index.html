@@ -82,7 +82,6 @@
             <div id="metrics"></div>
             <div class="distribution">
                 <strong data-i18n="dash.next"></strong>
-                <span data-i18n="dash.legend"></span>
                 <select id="zone" data-i18n-aria-label="dash.zone"></select>
             </div>
             <div class="week">
@@ -185,7 +184,7 @@
             quarterlyMetrics, displayReference, publicationCounts, newYorkDate, matchesEarningsWindow, quarterSeries, quarterGrowth,
         } from './quarterly-history.mjs?v=phase1';
 
-        import { reportRow, totals, split, boundary, coverage, zones, localClock } from './assets/dashboard.mjs';
+        import { reportRow, totals, boundary, coverage, zones, localClock } from './assets/dashboard.mjs';
         import { eventWeek } from './assets/calendar.mjs';
 
         const THEME_STORAGE_KEY = 'earningsTrackerTheme';
@@ -658,22 +657,15 @@
             const days = document.getElementById('days');
             document.getElementById('today').textContent = full.format(new Date(today)) + ' · ' + t('week.zone');
             days.parentElement.dataset.month = month.formatRange(new Date(week[0].date), new Date(week.at(-1).date));
-            const peak = Math.max(1,...week.map(day=>day.count));
             week.forEach(({ date, count }, i) => {
-                const rows = companies.filter(row => row.event.date === date);
-                const stats = split(rows);
-                const detail = t('dash.split',stats);
-                const height = n => 32*n/peak;
                 const start = new Date(date);
                 const button = days.children[i] || days.appendChild(document.createElement('button'));
                 const label = t(count === 1 ? 'week.one' : 'week.count', { count });
                 button.dataset.date = date;
-                button.setAttribute('aria-label', full.format(start) + ', ' + label + ', ' + detail);
-                button.title = detail + ' · ' + rows.map(row=>row.ticker).join(', ');
+                button.setAttribute('aria-label', full.format(start) + ', ' + label);
                 button.setAttribute('aria-pressed', String(selectedDate === date));
                 button.setAttribute('aria-current', date === today ? 'date' : 'false');
                 button.innerHTML = `<span>${weekday.format(start)}</span><b><span>${short.format(start)}</span><span>${day.format(start)}</span></b>
-                    <i class="bars"><i style="height:${height(stats.estimate)}px"></i><i style="height:${height(stats.official)}px"></i></i>
                     <small>${label}</small><em>${count}</em>`;
             });
         }
