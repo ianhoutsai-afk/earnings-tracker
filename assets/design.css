@@ -81,7 +81,6 @@ summary,
 .brand,
 .picker,
 .search,
-.stamp,
 nav,
 .utilities,
 .filters,
@@ -253,36 +252,36 @@ details {
   width: 100%;
   justify-content: start;
 }
-.sky {
-  background: linear-gradient(0deg, var(--wash), var(--paper) 96%);
-  overflow: hidden;
-}
-.sky:before,
-.sky:after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: url(wave.svg) left bottom/42% 100% no-repeat;
-  pointer-events: none;
-}
-.sky:after {
-  transform: scaleX(-1);
-}
-.intro {
-  text-align: center;
-  padding: 45px 0 76px;
-}
-.stamp {
-  justify-content: center;
-  font: 500 13px var(--font-mono);
-  color: var(--green);
+.market-line,
+.market-date {
+  display: flex;
+  align-items: center;
   gap: 12px;
 }
-.stamp i {
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  background: currentColor;
+.market-line {
+  justify-content: space-between;
+  padding: 20px 0 16px;
+}
+.market-line h1 {
+  margin: 0;
+  font: 650 19px/1.4 var(--font-text);
+  letter-spacing: 0.01em;
+  color: var(--green);
+}
+.market-date {
+  font-size: 13px;
+  letter-spacing: 0.025em;
+  color: var(--muted);
+}
+.market-date time {
+  font-size: 15px;
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+.market-date span {
+  padding-inline-start: 12px;
+  border-inline-start: 1px solid var(--line);
 }
 h1 {
   font-size: clamp(42px, 4.55vw, 72px);
@@ -293,10 +292,6 @@ h1 {
 }
 :lang(zh-TW):is(h1, nav button, .window-filter-btn) {
   letter-spacing: 0.035em;
-}
-.app-frame {
-  position: relative;
-  margin-top: -39px;
 }
 .results {
   padding-bottom: 56px;
@@ -719,19 +714,24 @@ input::-webkit-search-cancel-button {
   .utilities summary {
     padding: 0 6px;
   }
-  .intro {
-    padding: 28px 0 58px;
+  .market-line {
+    padding: 14px 0 12px;
   }
-  .stamp {
-    font-size: 11px;
-    gap: 7px;
+  .market-line h1 {
+    font-size: 16px;
+  }
+  .market-date {
+    gap: 8px;
+    font-size: 12px;
+  }
+  .market-date time {
+    font-size: 13px;
+  }
+  .market-date span {
+    padding-inline-start: 8px;
   }
   h1 {
     font-size: clamp(30px, 9vw, 44px);
-  }
-  .sky:before,
-  .sky:after {
-    background-size: 32% 60%;
   }
   #days {
     min-height: 72px;
