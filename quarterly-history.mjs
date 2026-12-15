@@ -126,7 +126,7 @@ export function matchesEarningsWindow(company, window, today = newYorkDate()) {
     const weekday = new Date(todayDay * 86400000).getUTCDay() || 7;
     return until >= 0 && until <= 7 - weekday;
   }
-  return until >= 0 && until <= (window === 'week' ? 7 : 30);
+  return until >= 0 && until < (window === 'week' ? 7 : 30);
 }
 
 function numericMetric(value) {
