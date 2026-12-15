@@ -2,7 +2,7 @@
 import argparse
 import hashlib
 import gzip
-import copy
+from incremental import admit, checkpoint, digest, read_progress, relevant, retry, save_progress
 import json
 import re
 import tempfile
@@ -101,7 +101,7 @@ def _exhibit_links(document, base):
     return list(dict.fromkeys(result))[:4]
 
 
-def check_issuer(cik, submissions, fetch, today):
+def check_issuer(cik, submissions, fetch, today, changed=None):
     filings = _filings(submissions, today)
     records, pending, failures, metric_pending = {}, 0, 0, 0
     next_event = None
@@ -127,6 +127,12 @@ def check_issuer(cik, submissions, fetch, today):
     releases = [r for r in filings if r['form'] in ('8-K','8-K/A') and '2.02' in re.split(r'[,;\s]+', r['items'])
                 and r['reportDate'] and (today-date.fromisoformat(r['filingDate'])).days <= 550]
     releases.sort(key=lambda r:r['filingDate'], reverse=True)
+    # A newly filed 10-Q/K can complete an older 8-K. Revisit nearby releases.
+    if changed is not None:
+        reports = [date.fromisoformat(r['reportDate']) for r in changed.values()
+                   if r['form'].startswith('10-') and r.get('reportDate')]
+        releases = [r for r in releases if r['accessionNumber'] in changed or any(
+            0 < (date.fromisoformat(r['reportDate']) - end).days <= 180 for end in reports)]
     for event in releases[:12]:
         base = _base(cik, event)
         try:
@@ -272,17 +278,31 @@ def sync_all(root, today=None, fetch=None, full=False, nvda_sync=None, budget_se
     tickers = {c['ticker'] for c in companies}
     if set(history) != tickers:
         raise ValueError('Company/history ticker set mismatch; no publication')
-    history, _ = apply_official_records(companies, history, manifest, today)
+    by_ticker = {ticker: [] for ticker in tickers}
+    for row in manifest:
+        by_ticker[row['ticker']].append(row)
+    audit = []
+    skipped = 0
     groups = {}
     for company in companies:
         ticker = company['ticker']
-        if ticker == 'NVDA' or not _due(company, status.get(ticker, {}), today, full):
+        if ticker == 'NVDA':
             continue
         cik = mapping.get(ticker, {}).get('cik')
         if not isinstance(cik, str) or not re.fullmatch(r'\d{1,10}', cik):
             status[ticker] = {**status.get(ticker,{}), 'status':'official_mapping_missing', 'reason':'sec_cik_mapping_missing', 'officialCheckedAt':checked}
             continue
         groups.setdefault(cik.zfill(10), []).append(ticker)
+    for cik, aliases in list(groups.items()):
+        progress = read_progress(checkpoint(root, cik))
+        if progress.get('baseline') == digest({t: by_ticker[t] for t in aliases}):
+            for ticker in aliases:
+                previous = status.get(ticker, {})
+                if previous and progress.get('checked', '') > (previous.get('officialCheckedAt') or ''):
+                    previous['officialCheckedAt'] = progress['checked']
+        if not any(_due(c, status.get(c['ticker'], {}), today, full)
+                   for c in companies if c['ticker'] in aliases):
+            del groups[cik]
     groups=dict(sorted(groups.items(),key=lambda pair:(not any(status.get(t,{}).get('status') in ('official_source_failed','official_check_deferred') for t in pair[1]),min(status.get(t,{}).get('officialCheckedAt') or '' for t in pair[1]))))
     source_failures, parsed_count, issuers_checked, deferred = 0, 0, 0, 0
     real_fetch = fetch is None
@@ -291,10 +311,13 @@ def sync_all(root, today=None, fetch=None, full=False, nvda_sync=None, budget_se
     request_lock = threading.Lock()
     deadline = time.monotonic()+budget_seconds
     cache_root = root/'.sec_cache'/'official'
-    def paced(url):
+    def request(url):
         cache_file = cache_root/(hashlib.sha256(url.encode()).hexdigest()+'.body') if real_fetch and '/Archives/' in url else None
         if cache_file is not None and cache_file.exists():
-            return decode_sec_body(cache_file.read_bytes())
+            try:
+                return decode_sec_body(cache_file.read_bytes())
+            except (OSError, EOFError):
+                cache_file.unlink(missing_ok=True)
         if time.monotonic()>deadline:
             raise OfficialScanDeferred('Official scan time budget exhausted')
         if real_fetch:
@@ -307,35 +330,102 @@ def sync_all(root, today=None, fetch=None, full=False, nvda_sync=None, budget_se
         if cache_file is not None:
             cache_root.mkdir(parents=True,exist_ok=True)
             payload=body.encode('utf-8') if isinstance(body,str) else body
-            cache_file.write_bytes(gzip.compress(payload,compresslevel=1))
+            staging = cache_file.with_suffix('.tmp')
+            staging.write_bytes(gzip.compress(payload,compresslevel=1))
+            staging.replace(cache_file)
         return body
+    def paced(url):
+        return retry(lambda: request(url)) if real_fetch else request(url)
+
     def inspect(cik):
-        print(f'Checking official issuer: {",".join(groups[cik])}',flush=True)
+        aliases = groups[cik]
         submissions = json.loads(paced(f'https://data.sec.gov/submissions/CIK{cik}.json'))
-        return check_issuer(cik,submissions,paced,today)
+        if str(submissions.get('cik', cik)).zfill(10) != cik or not submissions['filings']['recent']['form']:
+            raise ValueError('Unexpected SEC submissions')
+        filings = relevant(_filings(submissions, today))
+        previous = read_progress(checkpoint(root, cik))
+        baseline = digest({t: by_ticker[t] for t in aliases})
+        known = previous.get('accessions', []) if previous.get('baseline') == baseline else []
+        changed = {k: v for k, v in filings.items() if k not in known}
+        day = today.isoformat()
+        repeat = previous.get('parsed') == day
+        failed = any(status.get(t, {}).get('status') in ('official_source_failed', 'official_check_deferred')
+                     for t in aliases)
+        recheck = full or failed or (previous.get('pending') and not repeat)
+        if all(t in status for t in aliases) and known and not changed and not recheck:
+            save_progress(checkpoint(root, cik), dict(previous, checked=checked))
+            return [], None, filings
+        subset = changed if known and not recheck else None
+        rows, details = check_issuer(cik, submissions, paced, today, changed=subset)
+        if subset is not None:
+            if not rows:
+                details['parsePending'] = max(1, details['parsePending'])
+            # A partial pass cannot clear an older unresolved parser warning.
+            for key in ('parsePending', 'metricPending'):
+                details[key] = max(details[key], max(status.get(t, {}).get(key, 0) for t in aliases))
+            if not details['nextEarningsEvent']:
+                details.pop('nextEarningsEvent')
+        return rows, details, filings
     # Network work is concurrent; validated data merges and publication remain serial.
     with ThreadPoolExecutor(max_workers=4) as pool:
         futures = {cik:pool.submit(inspect,cik) for cik in groups}
         for index, (cik, aliases) in enumerate(groups.items(), 1):
             counted=False
             try:
-                records, details = futures[cik].result()
+                records, details, filings = futures[cik].result()
                 issuers_checked += 1
                 counted=True
+                if details is None:
+                    skipped += 1
+                    for ticker in aliases:
+                        status[ticker].update(officialCheckedAt=checked, checkedAt=checked)
+                    continue
                 source_failures += bool(details['requestFailures'])
+                # An inaccessible newer filing must not let an older candidate win.
+                if details['requestFailures']:
+                    records = []
+                conflicts = []
                 state = 'official_source_failed' if details['requestFailures'] else 'official_parse_pending' if details['parsePending'] or details['metricPending'] else 'official_source_checked'
                 for ticker in aliases:
-                    incoming = [{**r,'ticker':ticker} for r in records]
-                    # Keep original verified figures when this run only confirms the release.
-                    by_period = {(r['ticker'],r['periodEnd']):r for r in manifest}
-                    incoming=[merge_manifest_record(by_period.get((ticker,r['periodEnd']),{}),r) for r in incoming]
-                    previous_ends = {r.get('periodEnd') for r in history[ticker]}
-                    history, _ = apply_official_records(companies, history, incoming, today)
-                    parsed_count += sum(r.get('periodEnd') not in previous_ends for r in history[ticker])
-                    manifest = retain_manifest(manifest + incoming)
-                    prior_status={k:v for k,v in status.get(ticker,{}).items() if k not in ('errorType','queuedAt')}
+                    existing = {r['periodEnd']: r for r in by_ticker[ticker]}
+                    incoming = []
+                    for row in records:
+                        candidate = dict(row, ticker=ticker)
+                        prior = existing.get(row['periodEnd'], {})
+                        action = admit(prior, candidate, filings)
+                        if action == 'skip':
+                            continue
+                        if action == 'new' and existing and row['periodEnd'] < min(existing) and len(existing) >= 5:
+                            continue
+                        entry = dict(action=action, ticker=ticker, before=prior, after=candidate)
+                        audit.append(entry)
+                        if action == 'conflict':
+                            conflicts.append(row['periodEnd'])
+                            continue
+                        merged = merge_manifest_record(prior, candidate)
+                        entry['after'] = merged
+                        incoming.append(merged)
+                    if incoming:
+                        updated, _ = apply_official_records([{'ticker': ticker}], {ticker: history[ticker]}, incoming, today)
+                        previous_ends = {r.get('periodEnd') for r in history[ticker]}
+                        parsed_count += sum(r.get('periodEnd') not in previous_ends for r in updated[ticker])
+                        by_ticker[ticker] = retain_manifest(by_ticker[ticker] + incoming)
+                        history[ticker] = updated[ticker]
+                    prior_status={k:v for k,v in status.get(ticker,{}).items() if k not in ('errorType','queuedAt','conflictPeriods')}
                     status[ticker] = {**prior_status, **details, 'status':state, 'reason':'sec_earnings_exhibits_checked' if state=='official_source_checked' else 'sec_release_or_metric_check_pending',
                         'discoverySource':'SEC submissions and earnings exhibits', 'officialCheckedAt':checked, 'checkedAt':checked, 'cik':cik}
+                if conflicts:
+                    source_failures += 1
+                    for ticker in aliases:
+                        status[ticker].update(status='official_source_failed', reason='metric_conflict',
+                                              conflictPeriods=sorted(set(conflicts)))
+                if not conflicts and not details['requestFailures']:
+                    save_progress(checkpoint(root, cik), dict(
+                        baseline=digest({t: by_ticker[t] for t in aliases}), accessions=sorted(filings),
+                        checked=checked, parsed=today.isoformat(), pending=bool(
+                            details['parsePending'] or (details['metricPending'] and any(
+                                len(by_ticker[t]) < 5 or any(r.get('epsGaapDiluted') is None or r.get('revenue') is None
+                                                           for r in by_ticker[t]) for t in aliases)))))
             except OfficialScanDeferred:
                 deferred += len(aliases)
                 for ticker in aliases:
@@ -349,7 +439,9 @@ def sync_all(root, today=None, fetch=None, full=False, nvda_sync=None, budget_se
             if index % 50 == 0 or index == len(groups):
                 print(f'Official SEC issuer checks: {index}/{len(groups)}; failures: {source_failures}', flush=True)
     # NVIDIA stays on its independently tested, earlier-than-10-Q newsroom source.
-    if 'NVDA' in tickers:
+    manifest = [r for ticker in sorted(by_ticker) for r in by_ticker[ticker]]
+    if 'NVDA' in tickers and _due(next(c for c in companies if c['ticker']=='NVDA'),
+                                  status.get('NVDA', {}), today, full):
         from nvda_history import sync_nvda
         try:
             with tempfile.TemporaryDirectory() as temp:
@@ -357,8 +449,22 @@ def sync_all(root, today=None, fetch=None, full=False, nvda_sync=None, budget_se
                 for name, value in [('data.json',companies),('historical_data.json',history),('official_history.json',manifest),('history_status.json',status)]:
                     (stage/name).write_text(json.dumps(value))
                 (nvda_sync or sync_nvda)(stage, today=today)
-                history['NVDA'] = json.loads((stage/'historical_data.json').read_text())['NVDA']
-                manifest = [r for r in manifest if r['ticker']!='NVDA'] + [r for r in json.loads((stage/'official_history.json').read_text()) if r['ticker']=='NVDA']
+                existing = {r['periodEnd']: r for r in by_ticker['NVDA']}
+                for record in json.loads((stage/'official_history.json').read_text()):
+                    if record['ticker'] != 'NVDA':
+                        continue
+                    prior = existing.get(record['periodEnd'], {})
+                    action = admit(prior, record, {})
+                    if action == 'skip':
+                        continue
+                    audit.append(dict(action=action, ticker='NVDA', before=prior, after=record))
+                    if action == 'conflict':
+                        raise ValueError('NVDA metric conflict')
+                    existing[record['periodEnd']] = record
+                records = retain_manifest(list(existing.values()))
+                updated, _ = apply_official_records([{'ticker':'NVDA'}], {'NVDA':history['NVDA']}, records, today)
+                history['NVDA'] = updated['NVDA']
+                manifest = [r for r in manifest if r['ticker']!='NVDA'] + records
                 status['NVDA'] = json.loads((stage/'history_status.json').read_text())['NVDA']
                 status['NVDA']['officialCheckedAt'] = checked
         except Exception:
@@ -395,6 +501,13 @@ def sync_all(root, today=None, fetch=None, full=False, nvda_sync=None, budget_se
     summary['dataComplete'] = summary['historyComplete'] and summary['metricsComplete']
     summary['healthy'] = summary['sourceHealthy'] and summary['dataComplete']
     summary['dataStatus'] = 'complete' if summary['dataComplete'] else 'incomplete'
+    summary['unchangedIssuers'] = skipped
+    report = root / '.sec_cache' / 'audit'
+    report.mkdir(parents=True, exist_ok=True)
+    save_progress(report / 'changes.json', audit)
+    save_progress(report / 'retry.json', {t: s['status'] for t, s in status.items()
+                  if s['status'] in ('official_source_failed', 'official_check_deferred',
+                                     'official_mapping_missing', 'official_parse_pending')})
     write_json_bundle({root/'data.json':companies,root/'historical_data.json':history,
         root/'official_history.json':retain_manifest(manifest),root/'history_status.json':status,
         root/'official_scan_state.json':summary,root/'sp500_mapping.json':mapping})

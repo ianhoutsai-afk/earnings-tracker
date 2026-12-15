@@ -47,6 +47,7 @@ case "$1" in
     gh release create "$tag" "$scratch/earnings-data.zip" --repo "$GITHUB_REPOSITORY" \
       --target "$GITHUB_SHA" --prerelease --latest=false --title "Earnings data $tag" \
       --notes "Validated S&P 500 earnings snapshot used by GitHub Pages."
+    echo "$tag" > published-tag.txt
     ;;
   *) echo "Usage: $0 restore|publish" >&2; exit 2 ;;
 esac
