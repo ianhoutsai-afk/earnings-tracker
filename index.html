@@ -37,6 +37,7 @@
     <script type="module" src="./assets/motion/motion.js"></script>
     <script type="module" src="./assets/moments/moments.js"></script>
     <link rel="stylesheet" href="./assets/dashboard.css?v=market-date-1">
+    <link rel="stylesheet" href="./assets/calendar-view.css">
 </head>
 <body>
     <!-- software / centred / white-mint-tiles / host / sharp / pill / nav-centre / ring / surface-pairs / sand / cursor-spotlight. Single application view. -->
@@ -82,6 +83,11 @@
             </div>
             <div id="metrics"></div>
             <div class="distribution">
+                <div id="views" role="group" data-i18n-aria-label="views.label">
+                    <button data-view="list" aria-pressed="true" data-i18n="views.list"></button>
+                    <button data-view="week" aria-pressed="false" data-i18n="views.week"></button>
+                    <button data-view="month" aria-pressed="false" data-i18n="views.month"></button>
+                </div>
                 <strong data-i18n="dash.next"></strong>
                 <select id="zone" data-i18n-aria-label="dash.zone"></select>
             </div>
@@ -138,6 +144,20 @@
                 <span id="checked"></span>
             </div>
             <p id="watchlist-feedback" aria-live="polite"></p>
+            <div id="period" hidden>
+                <div class="period-nav">
+                    <h2 id="period-title" aria-live="polite"></h2>
+                    <button id="period-prev" disabled data-i18n-aria-label="views.prev">‹</button>
+                    <button id="period-now" data-i18n="views.now"></button>
+                    <button id="period-next" data-i18n-aria-label="views.next">›</button>
+                </div>
+                <div class="period-key">
+                    <span class="official" data-i18n="dash.official"></span>
+                    <span class="estimate" data-i18n="dash.estimate"></span>
+                    <span id="session-key" data-i18n="views.sessions"></span>
+                </div>
+                <div id="period-body"></div>
+            </div>
             <div class="ledger">
                 <table class="w-full text-left border-collapse">
                     <thead>
@@ -179,14 +199,15 @@
             historyFilingKey,
             historyStatusKey,
             restoreExpandedTickers,
-        } from './i18n.mjs?v=phase1';
+        } from './i18n.mjs?v=views1';
         import {
             selectHistory, fiscalQuarterLabel,
             quarterlyMetrics, displayReference, publicationCounts, newYorkDate, matchesEarningsWindow, quarterSeries, quarterGrowth,
         } from './quarterly-history.mjs?v=phase1';
 
         import { reportRow, totals, boundary, coverage, zones, localClock } from './assets/dashboard.mjs';
-        import { eventWeek } from './assets/calendar.mjs';
+        import { eventWeek, calendarPeriod } from './assets/calendar.mjs?v=views1';
+        import { renderCalendar } from './assets/calendar-view.mjs';
 
         const THEME_STORAGE_KEY = 'earningsTrackerTheme';
         const PAGE_SIZE = 50;
@@ -605,6 +626,8 @@
         };
 
         function resetFilters(key='all', query='') {
+            anchor = '';
+            if (key !== 'all' || query) setView('list');
             clearTimeout(searchDebounceTimer);
             searchQuery = sectorFilter = selectedDate = '';
             weekOffset = 0;
@@ -626,10 +649,72 @@
                 button.innerHTML = `<span>${key==='saved'?labelFor(key):t('window.'+key)}</span>
                     <b>${stats.count}</b><small>${t('dash.split',stats)}</small>`;
                 button.onclick = () => resetFilters(key);
-                button.setAttribute('aria-pressed',String(!selectedDate && !searchQuery && !sectorFilter &&
+                button.setAttribute('aria-pressed',String(view === 'list' && !selectedDate && !searchQuery && !sectorFilter &&
                     !byId('session').value && !byId('source').value &&
                     (starFilterActive ? key==='saved' && windowFilter==='week' : key===windowFilter)));
             });
+        }
+
+        let view = 'list';
+        let anchor = '';
+        let period = null;
+
+        function setView(next) {
+            view = next;
+            const list = view === 'list';
+            for (const button of byId('views').children) {
+                button.setAttribute('aria-pressed', String(button.dataset.view === view));
+            }
+            for (const selector of ['.week', '.clock-note', '#zone', '.filters [role="group"]', '.ledger']) {
+                document.querySelector(selector).hidden = !list;
+            }
+            byId('sort-select').closest('label').hidden = !list;
+            byId('period').hidden = list;
+            byId('session-key').hidden = view !== 'month';
+            if (!list) byId('pagination-bar').classList.add('hidden');
+        }
+
+        byId('views').onclick = event => {
+            const next = event.target.closest('button')?.dataset.view;
+            if (!next || next === view) return;
+            if (view === 'list') {
+                anchor = selectedDate || (weekOffset ? byId('days').firstElementChild?.dataset.date : '') || '';
+            }
+            setView(next);
+            applySort();
+        };
+        for (const action of ['prev','now','next']) {
+            byId('period-' + action).onclick = () => {
+                if (!period) return;
+                anchor = action === 'now' ? '' : action === 'prev' ? period.previous : period.next;
+                if (anchor < snapshotDay) anchor = '';
+                applySort();
+            };
+        }
+        byId('period-body').onclick = event => {
+            const button = event.target.closest('[data-day]');
+            if (!button) return;
+            const {day, company} = button.dataset;
+            setView('list');
+            const daysAhead = (Date.parse(day) - Date.parse(snapshotDay)) / 86400000;
+            const offset = Math.floor(daysAhead / 7);
+            selectDay(day, offset);
+            if (company && currentFilteredData.findIndex(row => row.ticker === company) >= displayLimit) {
+                displayLimit = currentFilteredData.length;
+                renderTable(currentFilteredData);
+            }
+            const row = company && byId('history-' + company)?.previousElementSibling;
+            const target = row?.querySelector('.history-toggle-btn') || row?.querySelector('.star-btn')
+                || byId('days').children[daysAhead % 7];
+            if (row && target?.classList.contains('history-toggle-btn')) toggleHistory(company);
+            target?.focus({preventScroll:true});
+            (row || document.querySelector('.ledger')).scrollIntoView({block:'center'});
+        };
+
+        function inScope(row) {
+            if (view !== 'list') return period.dates.includes(row.event.date);
+            return selectedDate ? row.event.date === selectedDate :
+                matchesEarningsWindow(row,windowFilter,snapshotDay);
         }
 
         function applyFacets(rows) {
@@ -644,8 +729,7 @@
                 }));
                 node.value = selected;
             }
-            const scoped = rows.filter(row => selectedDate ? row.event.date === selectedDate :
-                matchesEarningsWindow(row,windowFilter,snapshotDay));
+            const scoped = rows.filter(inScope);
             update(session,['BMO','AMC','unknown'],scoped.filter(fromSource).map(row=>row.session));
             update(source,['official','estimate','unannounced'],scoped.filter(inSession).map(row=>row.event.kind));
             return rows.filter(row=>inSession(row) && fromSource(row));
@@ -938,11 +1022,17 @@
                 && companyMatchesSearch(company, searchQuery)
             );
 
+            if (view !== 'list') period = calendarPeriod(view, anchor || today);
             filtered = applyFacets(filtered);
-            renderWeek(filtered, today);
-            filtered = filtered.filter(company => selectedDate
-                ? company.event.date === selectedDate
-                : matchesEarningsWindow(company, windowFilter, today));
+            if (view === 'list') renderWeek(filtered, today);
+            filtered = filtered.filter(inScope);
+            if (view !== 'list') {
+                updateStarFilterBtn();
+                updateSearchUi(filtered.length);
+                renderCalendar(byId('period-body'), {period, rows: filtered, saved: new Set(getStarredTickers()),
+                    today, language: currentLanguage, t, view});
+                return;
+            }
 
             if (sortValue === 'countdown_asc') {
                 filtered.sort((a, b) => {
@@ -1261,7 +1351,10 @@
             function refreshMarketDay() {
                 const today = newYorkDate();
                 if (byId('today').dateTime !== today) renderMarketDate(today);
-                if (appData.length && snapshotDay !== today) selectDay('', 0);
+                if (appData.length && snapshotDay !== today) {
+                    if (anchor < today) anchor = '';
+                    selectDay('', 0);
+                }
             }
             setInterval(refreshMarketDay, 60000);
             document.addEventListener('visibilitychange', () => {
