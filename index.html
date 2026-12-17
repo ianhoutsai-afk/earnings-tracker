@@ -38,6 +38,7 @@
     <script type="module" src="./assets/moments/moments.js"></script>
     <link rel="stylesheet" href="./assets/dashboard.css?v=market-date-1">
     <link rel="stylesheet" href="./assets/calendar-view.css">
+    <link rel="stylesheet" href="./assets/company-details.css">
 </head>
 <body>
     <!-- software / centred / white-mint-tiles / host / sharp / pill / nav-centre / ring / surface-pairs / sand / cursor-spotlight. Single application view. -->
@@ -193,13 +194,24 @@
         </div>
     </section>
     </main>
+    <dialog id="drawer" aria-labelledby="dtitle">
+        <div class="dbar">
+            <b id="dtitle" data-i18n="details.title"></b>
+            <button id="dprev" data-i18n-aria-label="details.prev">‹</button>
+            <button id="dnext" data-i18n-aria-label="details.next">›</button>
+            <button id="dsave"></button>
+            <button id="dclose" data-i18n-aria-label="details.close" autofocus>×</button>
+        </div>
+        <div id="pane"></div>
+    </dialog>
     <script type="module">
+        import { createCompanyDetails } from './assets/company-details.mjs';
         import {
             createLanguageController,
             historyFilingKey,
             historyStatusKey,
             restoreExpandedTickers,
-        } from './i18n.mjs?v=views1';
+        } from './i18n.mjs?v=details1';
         import {
             selectHistory, fiscalQuarterLabel,
             quarterlyMetrics, displayReference, publicationCounts, newYorkDate, matchesEarningsWindow, quarterSeries, quarterGrowth,
@@ -207,7 +219,7 @@
 
         import { reportRow, totals, boundary, coverage, zones, localClock } from './assets/dashboard.mjs';
         import { eventWeek, calendarPeriod } from './assets/calendar.mjs?v=views1';
-        import { renderCalendar } from './assets/calendar-view.mjs';
+        import { renderCalendar } from './assets/calendar-view.mjs?v=details1';
 
         const THEME_STORAGE_KEY = 'earningsTrackerTheme';
         const PAGE_SIZE = 50;
@@ -359,7 +371,7 @@
                 </figure>`;
         }
 
-        function buildHistoryPanelHtml(ticker) {
+        function buildHistoryPanelHtml(ticker, cardsOnly = false) {
             const history = getHistory(ticker);
             if (!history.length) return '';
 
@@ -471,6 +483,7 @@
                 `;
             });
 
+            if (cardsOnly) return cardsHtml;
             const info = historyStatus[ticker];
             const reviewedCount = Object.keys(info?.reviewedGaps || {}).length;
             const trends = buildTrendHtml(history, 'eps', t('earnings.gaapQuarterEps'))
@@ -548,6 +561,13 @@
         const byId = id => document.getElementById(id);
         let snapshotDay, records = [], qualityVisible = false, clock;
         const labelFor = key => t('dash.' + key);
+
+        const openDetails = createCompanyDetails({
+            byId, escapeHtml, sanitizeUrl, loadCompanyHistory, getHistory,
+            cards: ticker => buildHistoryPanelHtml(ticker, true),
+            t: (...args) => t(...args),
+            refresh: () => applySort(false),
+        });
 
         function setupZones() {
             const zone = byId('zone');
@@ -658,6 +678,7 @@
         let view = 'list';
         let anchor = '';
         let period = null;
+        let calendarRows = [];
 
         function setView(next) {
             view = next;
@@ -695,20 +716,13 @@
             const button = event.target.closest('[data-day]');
             if (!button) return;
             const {day, company} = button.dataset;
+            if (company) return openDetails(company, calendarRows);
             setView('list');
             const daysAhead = (Date.parse(day) - Date.parse(snapshotDay)) / 86400000;
             const offset = Math.floor(daysAhead / 7);
             selectDay(day, offset);
-            if (company && currentFilteredData.findIndex(row => row.ticker === company) >= displayLimit) {
-                displayLimit = currentFilteredData.length;
-                renderTable(currentFilteredData);
-            }
-            const row = company && byId('history-' + company)?.previousElementSibling;
-            const target = row?.querySelector('.history-toggle-btn') || row?.querySelector('.star-btn')
-                || byId('days').children[daysAhead % 7];
-            if (row && target?.classList.contains('history-toggle-btn')) toggleHistory(company);
-            target?.focus({preventScroll:true});
-            (row || document.querySelector('.ledger')).scrollIntoView({block:'center'});
+            byId('days').children[daysAhead % 7]?.focus({preventScroll:true});
+            document.querySelector('.ledger').scrollIntoView({block:'center'});
         };
 
         function inScope(row) {
@@ -961,7 +975,7 @@
                         </button>
                     </td>
                     <td>
-                        <strong>${escapeHtml(company.ticker)}</strong>
+                        <button class="dopen" aria-haspopup="dialog" data-ticker="${escapeHtml(company.ticker)}" aria-label="${escapeHtml(t('details.title') + ' · ' + company.ticker)}"><strong>${escapeHtml(company.ticker)}</strong></button>
                         <div class="sub">${escapeHtml(company.name || company.ticker)}</div>
                         ${company.tickerIdentityStatus === 'historical_alias' ? `<div class="mt-1 text-xs text-amber-700 dark:text-amber-300">${escapeHtml(t('history.renamedTicker', { tickers: (company.officialCurrentTickers || []).join(', ') }))}</div>` : company.tickerIdentityStatus === 'unconfirmed' ? `<div class="mt-1 text-xs text-amber-700 dark:text-amber-300">${escapeHtml(t('history.tickerUnconfirmed'))}</div>` : ''}
                     </td>
@@ -1029,6 +1043,8 @@
             if (view !== 'list') {
                 updateStarFilterBtn();
                 updateSearchUi(filtered.length);
+                calendarRows = [...filtered].sort((a,b) =>
+                    a.event.date.localeCompare(b.event.date) || a.ticker.localeCompare(b.ticker));
                 renderCalendar(byId('period-body'), {period, rows: filtered, saved: new Set(getStarredTickers()),
                     today, language: currentLanguage, t, view});
                 return;
@@ -1293,6 +1309,8 @@
 
             // 事件委派：收藏按鈕 & 歷史展開按鈕
             document.getElementById('data-container').addEventListener('click', event => {
+                const companyBtn = event.target.closest('.dopen');
+                if (companyBtn) return openDetails(companyBtn.dataset.ticker, currentFilteredData);
                 const starBtn = event.target.closest('.star-btn');
                 if (starBtn) {
                     const ticker = starBtn.getAttribute('data-ticker');
