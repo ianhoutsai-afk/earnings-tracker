@@ -78,6 +78,7 @@ export function renderCalendar(
         const button = element('button', 'release ' + event.kind);
         button.dataset.day = date;
         button.dataset.company = ticker;
+        button.setAttribute('aria-haspopup', 'dialog');
         const label = [
           ticker,
           name,

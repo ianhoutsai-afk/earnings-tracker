@@ -1,0 +1,320 @@
+html:has(#drawer[open]) {
+  overflow: hidden;
+}
+#drawer {
+  position: fixed;
+  inset: 0 0 0 auto;
+  margin: 0;
+  width: min(510px, 100vw);
+  height: 100dvh;
+  max-height: none;
+  max-width: none;
+  border: none;
+  color: var(--ink);
+  background: var(--paper);
+  box-shadow: -10px 0 42px #061a1220;
+  padding: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+#drawer[open] {
+  animation: enter 0.24s ease-out;
+}
+@keyframes enter {
+  from {
+    transform: translateX(100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #drawer[open] {
+    animation: none;
+  }
+}
+#drawer::backdrop {
+  background: rgb(12 31 24/0.29);
+}
+.dopen {
+  min-height: 32px;
+  color: var(--green);
+}
+.dopen:hover,
+#drawer a:hover {
+  text-decoration: underline;
+}
+.dbar,
+.drow,
+.devent,
+.dbrand,
+.dselect {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.dbar {
+  position: sticky;
+  top: 0;
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+  padding: 10px 20px;
+  z-index: 2;
+}
+.dbar b {
+  margin-right: auto;
+  margin-left: 8px;
+  font-size: 14px;
+}
+.dbar button {
+  width: 44px;
+  min-height: 44px;
+  font: 24px var(--font-text);
+  border-radius: 8px;
+}
+.dbar button:hover {
+  background: var(--soft);
+}
+.dbar button:disabled {
+  opacity: 0.25;
+}
+#dclose {
+  margin-left: 8px;
+  background: var(--soft);
+}
+#pane {
+  padding: 20px 28px 28px;
+}
+.dbrand {
+  justify-content: flex-start;
+  gap: 12px;
+}
+.dbrand h2 {
+  font: 650 36px/1.14 var(--font-text);
+  letter-spacing: -0.04em;
+}
+.dbrand span,
+.devent b {
+  font-size: 12px;
+  color: var(--green);
+  background: var(--tint);
+  border-radius: 6px;
+  padding: 4px 8px;
+}
+.dname {
+  color: var(--muted);
+  font-size: 15px;
+  margin-top: 3px;
+}
+.devent {
+  margin: 19px 0 0;
+  padding: 15px 18px;
+  border-radius: 12px;
+  background: #12362b;
+  color: white;
+}
+.devent div:last-child {
+  text-align: right;
+}
+.devent b {
+  background: #285443;
+  color: #b5fbd7;
+  font-weight: 500;
+}
+.devent p {
+  margin-top: 8px;
+  color: #c7ded5;
+  font-size: 13px;
+}
+#drawer small {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 450;
+}
+#drawer .devent small {
+  color: #c7ded5;
+}
+.devent strong {
+  display: block;
+  font: 550 21px var(--font-mono);
+  margin-top: 5px;
+}
+.dhead {
+  margin: 22px 0 12px;
+}
+.dhead h3 {
+  font-size: 16px;
+  font-weight: 650;
+}
+.dhead small {
+  padding-left: 4px;
+}
+.dselect {
+  background: var(--soft);
+  border-radius: 8px;
+  padding: 3px;
+}
+.dselect button {
+  min-height: 28px;
+  font-size: 12px;
+  padding: 0 12px;
+  border-radius: 6px;
+  color: var(--muted);
+}
+.dselect [aria-pressed='true'] {
+  background: var(--paper);
+  box-shadow: 0 1px 4px #18291e20;
+  color: var(--green);
+  font-weight: 650;
+}
+.dpair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.dmetric {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px;
+}
+.dmetric strong {
+  display: block;
+  font: 650 26px var(--font-text);
+  letter-spacing: -0.03em;
+}
+.dmetric span {
+  font-size: 13px;
+  font-weight: 600;
+}
+.dmetric .pos,
+.dmetric svg,
+#drawer a {
+  color: var(--green);
+}
+.dmetric .neg {
+  color: #c14d4f;
+}
+.dmetric svg {
+  width: 100%;
+  margin: 9px 0 3px;
+}
+#drawer .dmetric .drow small {
+  font: 10px var(--font-mono);
+}
+#drawer table {
+  width: 100%;
+  font-size: 13px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+#drawer :is(th, td) {
+  text-align: right;
+  padding: 10px 6px;
+  border-bottom: 1px solid var(--line);
+}
+#drawer :is(th, td):first-child {
+  text-align: left;
+}
+#drawer th {
+  color: var(--muted);
+  font-size: 12px;
+  background: var(--soft);
+  font-weight: 500;
+}
+#drawer tbody tr:first-child {
+  font-weight: 650;
+}
+.dfoot,
+.dnote {
+  margin-top: 16px;
+  font-size: 13px;
+}
+@media (max-width: 520px) {
+  #pane {
+    padding: 16px;
+  }
+  .dbar {
+    padding: 8px;
+  }
+  .dpair {
+    gap: 8px;
+  }
+  .dmetric {
+    padding: 10px;
+  }
+  .dmetric strong {
+    font-size: 22px;
+  }
+  #drawer .dmetric .drow small {
+    font-size: 9px;
+  }
+  #drawer :is(th, td) {
+    padding: 10px 3px;
+  }
+  .dselect button {
+    padding: 0 8px;
+  }
+}
+
+#drawer .evidence {
+  margin-top: 18px;
+  border-top: 1px solid var(--line);
+}
+#drawer .evidence > summary {
+  justify-content: start;
+  color: var(--green);
+  font-weight: 600;
+}
+#drawer .evidence > summary:after {
+  content: '+';
+  margin-left: auto;
+}
+#drawer .evidence[open] > summary:after {
+  content: '−';
+}
+#drawer .quarter-card {
+  margin-bottom: 12px;
+  height: auto;
+}
+#drawer .source-link {
+  color: var(--paper);
+  background: var(--active);
+}
+#drawer .dnote {
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+#drawer .dmetric {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#drawer .dhead {
+  flex-wrap: wrap;
+  gap: 5px;
+}
+#drawer .dfoot {
+  gap: 8px;
+  flex-wrap: wrap;
+}
+#drawer .dselect button {
+  min-height: 34px;
+}
+#drawer .dbar button:disabled {
+  cursor: default;
+}
+#drawer button:focus-visible,
+.dopen:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 1px;
+}
+.dark #drawer .neg {
+  color: #ffacae;
+}
+@media (max-width: 360px) {
+  #drawer .dmetric strong {
+    font-size: 18px;
+  }
+  #drawer table {
+    font-size: 12px;
+  }
+  #drawer .drow small {
+    font-size: 10px;
+  }
+}
