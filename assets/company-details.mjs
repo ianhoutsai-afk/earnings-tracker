@@ -1,3 +1,4 @@
+import { shiftLabel } from './date-changes.mjs';
 import {
   quarterlyMetrics,
   fiscalQuarterLabel,
@@ -71,7 +72,7 @@ export function createCompanyDetails({
         : '—';
     pane.innerHTML = `<div class="dbrand"><h2>${e(ticker)}</h2><span>${e(t('sector.' + (c.sector || 'unknown')))}</span></div>
  <p class="dname">${e(c.name)}</p>
- <section class="devent"><div><small>${t('details.event')}</small><strong>${e(c.event.date || '—')}</strong></div><div><b>${e(t('dash.' + c.event.kind))}</b><p>${c.session === 'unknown' ? t('details.unknown') : e(t('dash.' + c.session))}</p></div></section>
+ <section class="devent"><div><small>${t('details.event')}</small><strong>${e(c.event.date || '—')}</strong>${c.change ? `<small class="shift">${shiftLabel(c.change.delta, t)} · ${t('changes.was', {date: e(c.change.from)})}</small>` : ''}</div><div><b>${e(t('dash.' + c.event.kind))}</b><p>${c.session === 'unknown' ? t('details.unknown') : e(t('dash.' + c.session))}</p></div></section>
  ${rows.length ? '' : '<p class="dnote">' + e(t('details.empty')) + '</p>'}
  <div class="drow dhead"><h3>${t('details.latest')} <small>${e(fiscalQuarterLabel(latest) || '')}</small></h3><div class="dselect">${['yoy', 'qoq'].map((k) => `<button data-compare="${k}" aria-pressed="${k === comparison}">${k === 'yoy' ? t('details.year') : t('details.quarter')}</button>`).join('')}</div></div>
  <div class="dpair">${metric('eps', t('details.eps'))}${metric('revenue', t('details.revenue'))}</div>

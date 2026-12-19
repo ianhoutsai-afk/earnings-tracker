@@ -116,6 +116,7 @@ jobs:
         id: validate
         if: ${{ !cancelled() && (steps.sync.outcome == 'success' || steps.sync.outcome == 'failure') }}
         run: |
+          python scripts/date_changes.py
           python validate_quarterly_data.py
           python publication_guard.py
           node --test test_*.mjs
