@@ -32,11 +32,11 @@
     <link rel="preload" href="./assets/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="icon" href="./assets/mark.svg">
     <link rel="stylesheet" href="./assets/motion/motion.css">
-    <link rel="stylesheet" href="./assets/design.css?v=market-date-1">
+    <link rel="stylesheet" href="./assets/design.css?v=changes1">
     <script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
     <script type="module" src="./assets/motion/motion.js"></script>
     <script type="module" src="./assets/moments/moments.js"></script>
-    <link rel="stylesheet" href="./assets/dashboard.css?v=market-date-1">
+    <link rel="stylesheet" href="./assets/dashboard.css?v=changes1">
     <link rel="stylesheet" href="./assets/calendar-view.css">
     <link rel="stylesheet" href="./assets/company-details.css">
 </head>
@@ -83,6 +83,15 @@
                 </div>
             </div>
             <div id="metrics"></div>
+            <details id="changes" hidden>
+                <summary>
+                    <span data-i18n="changes.title"></span><b></b>
+                    <small data-i18n="changes.range"></small>
+                    <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+                </summary>
+                <p data-i18n="changes.note"></p>
+                <div class="changes-list"></div>
+            </details>
             <div class="distribution">
                 <div id="views" role="group" data-i18n-aria-label="views.label">
                     <button data-view="list" aria-pressed="true" data-i18n="views.list"></button>
@@ -205,18 +214,19 @@
         <div id="pane"></div>
     </dialog>
     <script type="module">
-        import { createCompanyDetails } from './assets/company-details.mjs';
+        import { createCompanyDetails } from './assets/company-details.mjs?v=changes1';
         import {
             createLanguageController,
             historyFilingKey,
             historyStatusKey,
             restoreExpandedTickers,
-        } from './i18n.mjs?v=details1';
+        } from './i18n.mjs?v=changes1';
         import {
             selectHistory, fiscalQuarterLabel,
             quarterlyMetrics, displayReference, publicationCounts, newYorkDate, matchesEarningsWindow, quarterSeries, quarterGrowth,
         } from './quarterly-history.mjs?v=phase1';
 
+        import { recentChange, renderChanges, shiftLabel } from './assets/date-changes.mjs';
         import { reportRow, totals, boundary, coverage, zones, localClock } from './assets/dashboard.mjs';
         import { eventWeek, calendarPeriod } from './assets/calendar.mjs?v=views1';
         import { renderCalendar } from './assets/calendar-view.mjs?v=details1';
@@ -595,7 +605,8 @@
             const local = session === 'unknown' ? '' :
                 `<div class="meta">${labelFor(session === 'BMO' ? 'open' : 'close')} · ${escapeHtml(clock.format(boundary(event.date,session)))}</div>`;
             return `<div>${escapeHtml(event.date)} <span class="countdown">${getCountdownBadgeHtml(companyCountdown(company))}</span></div>
-                <div class="meta"><span class="slot ${session}">${labelFor(session)}</span> ${link(event.url,labelFor(event.kind))}</div>${local}${extra}`;
+                <div class="meta"><span class="slot ${session}">${labelFor(session)}</span> ${link(event.url,labelFor(event.kind))}</div>${local}${extra}
+                ${company.change ? `<div class="meta shift">${shiftLabel(company.change.delta, t)} · ${t('changes.was', { date: escapeHtml(company.change.from) })}</div>` : ''}`;
         }
 
         function showQuality(visible) {
@@ -809,7 +820,7 @@
         };
         for (const panel of document.querySelectorAll('details')) {
             document.addEventListener('click', event => {
-                if (!panel.contains(event.target) || event.target.closest('button')) panel.open = false;
+                if (panel.id !== 'changes' && (!panel.contains(event.target) || event.target.closest('button'))) panel.open = false;
             });
             panel.addEventListener('keydown', event => {
                 if (event.key === 'Escape') {
@@ -1017,6 +1028,8 @@
             if (snapshotDay !== today) {
                 snapshotDay = today;
                 records = appData.map(company => reportRow(company,today));
+                for (const row of records) row.change = recentChange(row, today);
+                renderChanges(byId('changes'), records, t, escapeHtml, openDetails);
                 renderQuality();
             }
             const active = records.filter(row => !row.tickerIdentityStatus);
