@@ -269,9 +269,11 @@ h1 {
   font-size: 14px;
 }
 #changes summary {
-  justify-content: flex-start;
+  display: flex;
+  align-items: center;
+  gap: 10px;
   border-radius: 11px;
-  padding: 0 16px;
+  padding: 14px 16px;
   list-style: none;
   font-weight: 600;
 }
@@ -284,8 +286,8 @@ h1 {
   font: 400 13px/1.5 var(--font-text);
   color: var(--muted);
 }
-#changes summary small { margin-left: auto; }
-#changes svg { width: 16px; height: 16px; }
+#changes summary small { margin-left: auto; white-space: nowrap; }
+#changes svg { flex-shrink: 0; width: 16px; height: 16px; }
 #changes[open] svg { transform: rotate(180deg); }
 #changes p { padding: 4px 16px 12px; }
 .changes-list {
@@ -317,5 +319,5 @@ h1 {
   .change-dates { grid-row: 2; grid-column: 1 / -1; }
   .changes-list button > small { grid-area: 1 / 2; text-align: right; }
   .shift { grid-column: 1 / -1; font-size: 13px; }
-  #changes summary { padding: 0 10px; gap: 6px; flex-wrap: wrap; }
+  #changes summary { padding: 12px; gap: 8px; }
 }
