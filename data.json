@@ -3362,14 +3362,20 @@
   {
     "ticker": "JBHT",
     "name": "J.B. Hunt Transport Services, I",
-    "reportDate": "2027-01-15",
+    "reportDate": "2027-01-19",
     "reportDateSource": "third_party_estimate",
     "reportDateSourceUrl": null,
     "bmo_amc": null,
     "eps": "-",
     "revenue": "-",
     "latestPublishedQuarter": "2026 Q3",
-    "latestPublishedDate": "2026-10-15"
+    "latestPublishedDate": "2026-10-15",
+    "dateChange": {
+      "from": "2027-01-15",
+      "to": "2027-01-19",
+      "seen": "2026-12-24",
+      "wasOfficial": false
+    }
   },
   {
     "ticker": "JBL",
@@ -4550,8 +4556,8 @@
   {
     "ticker": "PAYX",
     "name": "Paychex, Inc.",
-    "reportDate": null,
-    "reportDateSource": null,
+    "reportDate": "2027-03-24",
+    "reportDateSource": "third_party_estimate",
     "reportDateSourceUrl": null,
     "bmo_amc": null,
     "eps": "-",
