@@ -1,0 +1,347 @@
+"""Fetch public investor pages and dated announcements, retaining a local audit trail."""
+
+import json, re, hashlib, gzip
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from urllib.parse import urljoin, urlsplit, urldefrag
+from datetime import datetime
+from zoneinfo import ZoneInfo
+from lxml import html
+from ir_media import BLOCKED, enrich, feed_items
+from ir_pdf import extract_pdf_text
+from ir_browser import render
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
+import requests
+from ir_discovery import allowed, entries, navigation, stories, trusted
+
+TODAY = datetime.now(ZoneInfo("America/New_York")).date()
+CACHE = Path(".sec_cache/ir") / TODAY.isoformat()
+
+
+def path(url):
+    return CACHE / (hashlib.sha256(url.encode()).hexdigest() + ".json.gz")
+
+
+def read(url):
+    return json.loads(gzip.decompress(path(url).read_bytes()))
+
+
+def fetch(url):
+    if path(url).exists():
+        return read(url)
+    out = {
+        "url": url,
+        "at": datetime.now(ZoneInfo("UTC")).isoformat(),
+        "status": "failed",
+        "links": [],
+        "text": "",
+    }
+    try:
+        with requests.Session() as session:
+            session.mount("https://", HTTPAdapter(max_retries=Retry(
+                total=1, status_forcelist=(502, 503, 504), raise_on_status=False,
+                respect_retry_after_header=False)))
+            return download(session, url, out)
+    except Exception as exc:
+        out["status"] = type(exc).__name__
+    path(url).write_bytes(gzip.compress(json.dumps(out).encode()))
+    return out
+
+
+def download(session, url, out):
+    try:
+        with session.get(
+            url,
+            headers={
+                "User-Agent": "EarningsTracker/1.0 (+https://ianhoutsai-afk.github.io/earnings-tracker/)"
+            },
+            timeout=(6, 12),
+            stream=True,
+        ) as r:
+            out.update(status=str(r.status_code), final=r.url)
+            if r.status_code == 200:
+                b = b"".join(
+                    chunk for _, chunk in zip(range(96), r.iter_content(65536))
+                )
+                if len(b) >= 96 * 65536:
+                    out["status"] = "truncated"
+                elif b.startswith(b"%PDF") or "application/pdf" in r.headers.get("Content-Type", ""):
+                    text = extract_pdf_text(b)
+                    out.update(kind="pdf", text=text, status="200" if text else "pdf_unreadable")
+                elif re.search(br"<(?:rss|feed|rdf:RDF)\b", b[:2048], re.I) or re.search(
+                    r"application/(rss|atom)\+xml", r.headers.get("Content-Type", "")
+                ):
+                    out.update(kind="feed", status="feed_unreadable")
+                    items = feed_items(b, r.url)
+                    if items:
+                        out.update(status="200", links=items)
+                else:
+                    tree = html.fromstring(b)
+                    scripts = len(tree.xpath("//script"))
+                    for e in tree.xpath("//link[@href and (contains(@type,'rss') or contains(@type,'atom'))]"):
+                        out["links"].append(["RSS " + e.get("title", ""), urljoin(r.url, e.get("href"))])
+                    for e in tree.xpath("//style|//script|//noscript|//svg"):
+                        e.drop_tree()
+                    out["title"] = " ".join(tree.xpath("//title/text()"))[:180]
+                    out["text"] = " ".join(" ".join(tree.itertext()).split())
+                    for e in tree.xpath("//a[@href]"):
+                        link = urldefrag(urljoin(r.url, e.get("href")))[0]
+                        label = " ".join(e.text_content().split()) or e.get("aria-label") or e.get("title") or ""
+                        if link.startswith("https://") and len(link) < 500 and label:
+                            out["links"].append([label[:260], link])
+                    blocked = BLOCKED.search(out["title"] + " " + out["text"][:180])
+                    if len(out["text"]) < 150 or blocked:
+                        out["status"] = "unreadable"
+                    if scripts and not blocked and (
+                        len(out["text"]) < 500 or re.search(
+                            br"module_(?:news|event)|q4\.(?:news|event)|data-reactroot|id=[\x22\x27](?:root|app|__next)[\x22\x27]|enable javascript|loading\.{3}",
+                            b, re.I)
+                    ):
+                        out["dynamic"] = True
+    except Exception as exc:
+        out["status"] = type(exc).__name__
+    path(url).write_bytes(gzip.compress(json.dumps(out).encode()))
+    return out
+
+
+def run(urls):
+    CACHE.mkdir(exist_ok=True, parents=True)
+    from collections import Counter
+
+    with ThreadPoolExecutor(max_workers=10) as pool:
+        print(
+            Counter(r["status"] for r in pool.map(fetch, sorted(set(urls)))), flush=True
+        )
+
+
+def targets(record, depth=1):
+    """Compatibility helper for single-host callers."""
+    v = {"ir": record["url"]}
+    return (
+        list(navigation(record, v).values())
+        if depth == 1
+        else stories(record, v, TODAY)
+    )
+
+
+def indexes(v):
+    urls = entries(v)
+    if path(v["ir"]).exists():
+        urls.extend(navigation(read(v["ir"]), v).values())
+    return list(dict.fromkeys(urls))
+
+
+def urls_for(v, today):
+    urls = indexes(v)
+    for url in list(urls):
+        if path(url).exists():
+            urls.extend(stories(read(url), v, today))
+    return list(dict.fromkeys(urls))
+
+
+def crawl(s, today):
+    run(u for v in s.values() for u in entries(v))
+    run(u for v in s.values() for u in indexes(v))
+    run(u for v in s.values() for u in urls_for(v, today))
+
+
+def pages(v, today=TODAY):
+    return [read(u) for u in urls_for(v, today) if path(u).exists()]
+
+
+def next_period(events):
+    """Keep conflicts unless all distinct dates map to strictly increasing quarters."""
+    periods = {}
+    for item in events:
+        periods.setdefault(item["date"], set()).add(item.get("period"))
+    if len(periods) < 2 or any(len(p - {None}) != 1 for p in periods.values()):
+        return events
+    order = [next(iter(periods[d] - {None})) for d in sorted(periods)]
+    if order != sorted(set(order)):
+        return events
+    return [e for e in events if e["date"] == min(periods)]
+
+
+def scan_sources(registry, reviewed, today, *, extended=True, browser=False):
+    """Collect IR evidence separately from SEC checks. Skip stale ticker aliases."""
+    from official_events import parse_expected_release
+    from collections import Counter
+
+    crawl(registry, today)
+    active = {
+        t: r
+        for t, r in reviewed.items()
+        if t in registry
+        and r["date"] >= today.isoformat()
+        and r["cik"] == registry[t]["cik"]
+    }
+    run(r["sourceUrl"] for r in active.values())
+    base = {t: pages(v, today) for t, v in registry.items()}
+    extras = (enrich(registry, base, today, run, read, render if browser else lambda _: {})
+              if extended else {})
+    results = {}
+    for t, v in registry.items():
+        records = {r["url"]: r for r in base[t]}
+        for r in extras.get(t, []):
+            records[r["url"] + ("#render" if r.get("kind") == "dynamic" else "")] = r
+        if not extended:
+            records = {k: dict(r, status="unsupported") if r.get("kind") else r
+                       for k, r in records.items()}
+        prior = active.get(t)
+        if prior:
+            records[prior["sourceUrl"]] = read(prior["sourceUrl"])
+        hosts = trusted(v)
+        if prior:
+            hosts.add(urlsplit(prior["sourceUrl"]).hostname)
+        available = [
+            r
+            for r in records.values()
+            if r["status"] == "200" and allowed(r["final"], hosts)
+        ]
+        outcome = dict(
+            status="no_match" if available else "unavailable",
+            rootStatus=records[v["ir"]]["status"],
+            readable=len(available),
+            requested=len(records),
+            layout=v.get("layout", "generic"),
+            entrypoints=len(entries(v)),
+            failures={
+                u: r["status"] if r["status"] != "200" else "redirect"
+                for u, r in records.items()
+                if r not in available
+            },
+            media=[dict(url=r["url"], kind=r["kind"], status=r["status"]
+                        if allowed(r.get("final", r["url"]), hosts) else "redirect")
+                   for r in records.values() if "kind" in r],
+            candidates=[],
+        )
+        results[t] = outcome
+        if v["identity"] != "mapped":
+            outcome["status"] = "identity_review"
+            continue
+        documents = []
+        for r in available:
+            if r.get("kind") == "feed":
+                for text, link in r["links"]:
+                    if allowed(link, trusted(v)):
+                        documents.append(dict(r, text=text))
+            else:
+                documents.append(r)
+        for r in documents:
+            txt = r["text"]
+            headline = r.get("title", "")
+            if re.search(
+                r"(?i)(postpon|reschedul|cancel|delay).{0,60}(earnings|results)|(earnings|results).{0,60}(postpon|reschedul|cancel|delay)",
+                headline,
+            ):
+                outcome["status"] = "uncertain"
+                continue
+            # Parse all readable content. Never require an earnings keyword in the page title.
+            matched = (
+                prior and r["url"] == prior["sourceUrl"] and prior.get("excerptHash")
+            )
+            try:
+                event = parse_expected_release(
+                    txt, today, reject_conflicts=True, include_period=True
+                )
+            except ValueError:
+                outcome["status"] = "uncertain"
+                continue
+            if matched:
+                fragment = review_window(txt, prior["date"])
+                unchanged = (
+                    fragment
+                    and hashlib.sha256(fragment.encode()).hexdigest()
+                    == prior["excerptHash"]
+                )
+                if event and event["date"] != prior["date"]:
+                    outcome["status"] = "conflict"
+                    continue
+                if unchanged:
+                    outcome["candidates"].append(
+                        dict(
+                            date=prior["date"],
+                            bmo_amc=prior["bmo_amc"],
+                            period=(event or {}).get("period"),
+                            sourceUrl=r["url"],
+                            method="reviewed",
+                        )
+                    )
+                    continue
+                if not event:
+                    outcome["status"] = "review_required"
+                    continue
+            if event:
+                outcome["candidates"].append(
+                    dict(event, sourceUrl=r["url"], method=r.get("kind", "parsed"))
+                )
+        if outcome["candidates"] and outcome["status"] == "no_match":
+            outcome["candidates"] = next_period(outcome["candidates"])
+            # Prefer a dated release over a homepage or rotating list.
+            outcome["candidates"].sort(
+                key=lambda e: (
+                    e["sourceUrl"] in entries(v),
+                    not e.get("bmo_amc"),
+                    e["method"] != "reviewed",
+                )
+            )
+            outcome["status"] = (
+                "confirmed"
+                if len({e["date"] for e in outcome["candidates"]}) == 1
+                else "conflict"
+            )
+    print("IR outcomes:", Counter(r["status"] for r in results.values()))
+    return results
+
+
+def review_window(text, day):
+    dt = datetime.fromisoformat(day)
+    pattern = (
+        dt.strftime("%b")
+        + r"\w*\.?\s+"
+        + str(dt.day)
+        + r"(?!\d)(?:st|th|rd|nd)?(?:,? "
+        + str(dt.year)
+        + ")?"
+    )
+    match = re.search(pattern, text, re.I)
+    return text[max(0, match.start() - 130) : match.end() + 310] if match else None
+
+
+def daily_ir(rows, today, *, automatic_only=False, browser=False):
+    sources = json.loads(Path("ir_sources.json").read_text())
+    pending = {
+        r["ticker"] for r in rows if r.get("releaseCheckedOn") != today.isoformat()
+    }
+    if not pending:
+        return {}
+    results = scan_sources(
+        {t: sources[t] for t in pending if t in sources},
+        {} if automatic_only else json.loads(Path("ir_reviewed.json").read_text()),
+        today, browser=browser,
+    )
+    audit = Path(".sec_cache/audit")
+    audit.mkdir(parents=True, exist_ok=True)
+    (audit / ("ir-automatic.json" if automatic_only else "ir.json")).write_text(
+        json.dumps(results, indent=2)
+    )
+    return results
+
+
+if __name__ == "__main__":
+    import argparse
+
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--automatic-only",
+        action="store_true",
+        help="Do not seed discovery or dates with human reviews",
+    )
+    parser.add_argument("--browser", action="store_true")
+    args = parser.parse_args()
+    daily_ir(
+        [{"ticker": t} for t in json.loads(Path("ir_sources.json").read_text())],
+        TODAY,
+        automatic_only=args.automatic_only, browser=args.browser,
+    )
