@@ -48,3 +48,57 @@ class Media(TestCase):
         self.assertEqual(self.check(pdf, dynamic)["status"], "conflict")
         self.assertEqual(self.check(dict(pdf, final="https://invalid.org"))["status"], "no_match")
         self.assertEqual(self.check(dict(feed, links=[(TEXT, "https://invalid.org")]))["status"], "no_match")
+
+    def test_pdf_text_round_trip(self):
+        import io
+        try:
+            from pypdf import PdfWriter
+            from pypdf.generic import DecodedStreamObject, DictionaryObject, NameObject
+        except ImportError:
+            self.skipTest("Requires requirements-ir.txt")
+
+        writer = PdfWriter()
+        page = writer.add_blank_page(width=612, height=792)
+        font = DictionaryObject({NameObject("/Type"): NameObject("/Font"),
+                                 NameObject("/Subtype"): NameObject("/Type1"),
+                                 NameObject("/BaseFont"): NameObject("/Helvetica")})
+        page[NameObject("/Resources")] = DictionaryObject({
+            NameObject("/Font"): DictionaryObject({NameObject("/F1"): font})
+        })
+        stream = DecodedStreamObject()
+        stream.set_data(f"BT /F1 10 Tf 20 720 Td ({TEXT}) Tj ET".encode())
+        page[NameObject("/Contents")] = writer._add_object(stream)
+        buf = io.BytesIO()
+        writer.write(buf)
+        self.assertEqual(extract_pdf_text(buf.getvalue()), TEXT)
+        writer.encrypt("protected")
+        buf = io.BytesIO()
+        writer.write(buf)
+        self.assertEqual(extract_pdf_text(buf.getvalue()), "")
+
+    def test_dynamic_links_and_rss_flow(self):
+        from ir_media import enrich
+        feed = dict(ROOT, kind="feed", url=URL + "/rss",
+                    links=[("Company to release earnings", URL + "/news/a")])
+        rendered = dict(ROOT, kind="dynamic", links=[("Earnings release date", URL + "/b.pdf")])
+        root = dict(ROOT, dynamic=True, links=[("RSS", feed["url"])])
+        records = {feed["url"]: feed, URL + "/news/a": dict(ROOT, url=URL + "/news/a"),
+                   URL + "/b.pdf": dict(ROOT, url=URL + "/b.pdf", kind="pdf")}
+        called = []
+        result = enrich(REG, {"ABC": [root]}, DAY, called.extend, records.__getitem__,
+                        lambda targets: {"ABC": rendered})
+        self.assertEqual(called, list(records))
+        self.assertEqual(len(result["ABC"]), 4)
+
+    def test_rate_limit_is_scoped_to_host_and_day(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        import ir_scan
+        with TemporaryDirectory() as tmp, patch("ir_scan.CACHE", Path(tmp)), \
+                patch("ir_scan.fetch_once", return_value={"status": "429"}) as request:
+            self.assertEqual(ir_scan.fetch(URL)["status"], "429")
+            self.assertEqual(ir_scan.fetch(URL + "/news")["status"], "deferred_429")
+            self.assertEqual(ir_scan.read(URL + "/news")["status"], "deferred_429")
+            request.assert_called_once_with(URL)
+            ir_scan.fetch("https://other.example.org/")
+            self.assertEqual(request.call_count, 2)

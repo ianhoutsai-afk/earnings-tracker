@@ -3778,10 +3778,10 @@
   "HSY": {
     "name": "The Hershey Company",
     "cik": "0000047111",
-    "ir": "https://www.thehersheycompany.com/investors",
+    "ir": "https://investors.thehersheycompany.com/",
     "filing": "https://www.sec.gov/Archives/edgar/data/47111/000162828026050769/exhibit991_2026xq2.htm",
     "identity": "mapped",
-    "checkedOn": "2026-12-19",
+    "checkedOn": "2026-12-26",
     "verification": "official_web_search",
     "heading": "Investors | The Hershey Company",
     "secIssuer": "https://www.sec.gov/edgar/browse/?CIK=0000047111",
@@ -5486,7 +5486,9 @@
     "verification": "official_web_search",
     "heading": "Investor Relations | Northern Trust",
     "secIssuer": "https://www.sec.gov/edgar/browse/?CIK=0000073124",
-    "entrypoints": {},
+    "entrypoints": {
+      "news": "https://www.northerntrust.com/united-states/about-us/media-resources"
+    },
     "layout": "generic"
   },
   "NOC": {

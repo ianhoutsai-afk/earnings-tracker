@@ -33,7 +33,11 @@ async def render_all(targets):
                     await ctx.route_web_socket("**/*", lambda ws: ws.close())
                     page = await ctx.new_page()
                     response = await page.goto(url, wait_until="domcontentloaded", timeout=15000)
-                    if not response or response.status != 200 or not allowed(page.url, hosts):
+                    if not response or response.status != 200:
+                        row["status"] = f"render_http_{response.status}" if response else "render_no_response"
+                        return
+                    if not allowed(page.url, hosts):
+                        row["status"] = "render_redirect"
                         return
                     await page.wait_for_timeout(2500)
                     text = " ".join((await page.locator("body").inner_text(timeout=3000)).split())

@@ -2,6 +2,8 @@
 
 import json, re, hashlib, gzip
 from concurrent.futures import ThreadPoolExecutor
+from threading import Lock
+from functools import lru_cache
 from pathlib import Path
 from urllib.parse import urljoin, urlsplit, urldefrag
 from datetime import datetime
@@ -27,9 +29,31 @@ def read(url):
     return json.loads(gzip.decompress(path(url).read_bytes()))
 
 
+@lru_cache(maxsize=None)
+def host_lock(host):
+    return Lock()
+
+
+def limited(host):
+    return CACHE / (hashlib.sha256(host.encode()).hexdigest() + ".429")
+
+
 def fetch(url):
-    if path(url).exists():
-        return read(url)
+    host = urlsplit(url).hostname
+    with host_lock(host):
+        if path(url).exists():
+            return read(url)
+        if limited(host).exists():
+            row = dict(url=url, status="deferred_429", links=[], text="")
+            path(url).write_bytes(gzip.compress(json.dumps(row).encode()))
+            return row
+        row = fetch_once(url)
+        if row["status"] == "429":
+            limited(host).touch()
+        return row
+
+
+def fetch_once(url):
     out = {
         "url": url,
         "at": datetime.now(ZoneInfo("UTC")).isoformat(),
@@ -61,10 +85,13 @@ def download(session, url, out):
         ) as r:
             out.update(status=str(r.status_code), final=r.url)
             if r.status_code == 200:
-                b = b"".join(
-                    chunk for _, chunk in zip(range(96), r.iter_content(65536))
-                )
-                if len(b) >= 96 * 65536:
+                body = bytearray()
+                for chunk in r.iter_content(65536):
+                    body.extend(chunk)
+                    if len(body) > 6 * 1024 * 1024:
+                        break
+                b = bytes(body)
+                if len(b) > 6 * 1024 * 1024:
                     out["status"] = "truncated"
                 elif b.startswith(b"%PDF") or "application/pdf" in r.headers.get("Content-Type", ""):
                     text = extract_pdf_text(b)
@@ -178,7 +205,12 @@ def scan_sources(registry, reviewed, today, *, extended=True, browser=False):
     }
     run(r["sourceUrl"] for r in active.values())
     base = {t: pages(v, today) for t, v in registry.items()}
-    extras = (enrich(registry, base, today, run, read, render if browser else lambda _: {})
+    def render_allowed(targets):
+        return render({t: (url, {h for h in hosts if not limited(h).exists()})
+                       for t, (url, hosts) in targets.items()
+                       if not limited(urlsplit(url).hostname).exists()}) if browser else {}
+
+    extras = (enrich(registry, base, today, run, read, render_allowed)
               if extended else {})
     results = {}
     for t, v in registry.items():
