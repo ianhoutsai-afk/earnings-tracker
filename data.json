@@ -804,14 +804,20 @@
   {
     "ticker": "BKR",
     "name": "Baker Hughes Company",
-    "reportDate": "2027-01-25",
+    "reportDate": "2027-01-27",
     "reportDateSource": "third_party_estimate",
     "reportDateSourceUrl": null,
     "bmo_amc": null,
     "eps": "-",
     "revenue": "-",
     "latestPublishedQuarter": "2026 Q3",
-    "latestPublishedDate": "2026-10-27"
+    "latestPublishedDate": "2026-10-27",
+    "dateChange": {
+      "from": "2027-01-25",
+      "to": "2027-01-27",
+      "seen": "2026-12-29",
+      "wasOfficial": false
+    }
   },
   {
     "ticker": "BALL",
@@ -5774,14 +5780,20 @@
   {
     "ticker": "UAL",
     "name": "United Airlines Holdings, Inc.",
-    "reportDate": "2027-01-26",
+    "reportDate": "2027-01-19",
     "reportDateSource": "third_party_estimate",
     "reportDateSourceUrl": null,
     "bmo_amc": null,
     "eps": "-",
     "revenue": "-",
     "latestPublishedQuarter": "2026 Q3",
-    "latestPublishedDate": "2026-10-20"
+    "latestPublishedDate": "2026-10-20",
+    "dateChange": {
+      "from": "2027-01-26",
+      "to": "2027-01-19",
+      "seen": "2026-12-29",
+      "wasOfficial": false
+    }
   },
   {
     "ticker": "UPS",
