@@ -98,3 +98,64 @@ class RoundTwo(TestCase):
             row = dict(status="unavailable", failures={URL: code})
             explain(row, {}, [], set())
             self.assertEqual(row["reason"], reason)
+
+    def test_compact_release_schedule(self):
+        prefix = "We will issue our 2025 and 2026 quarterly financial results via press release at approximately 8 a.m. (ET) on the following dates: "
+        body = "3Q26 – Tuesday, October 13, 2026 4Q26 – Thursday, January 14, 2027"
+        event = parse_expected_release(prefix + body, DAY, include_period=True)
+        self.assertEqual(event["date"], "2027-01-14")
+        self.assertEqual(event["period"], "2026Q4")
+        for text in [
+            prefix + body + " (tentative)",
+            prefix + body + " or January 15, 2027",
+            prefix + body[:-6],
+            "Quarterly conference calls: " + body,
+            prefix + body + " Dates subject to change.",
+        ]:
+            self.assertIsNone(parse_expected_release(text, DAY))
+
+    def test_429_retry_only_once_after_cooldown(self):
+        import ir_scan
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+
+        with TemporaryDirectory() as tmp, patch(
+            "ir_scan.CACHE", Path(tmp) / "day"
+        ), patch("ir_scan.pace"), patch("ir_scan.time.time") as clock, patch(
+            "ir_scan.fetch_once", return_value=dict(ROOT, status="429", retryAt=200)
+        ) as fetch:
+            ir_scan.CACHE.mkdir()
+            clock.return_value = 100
+            ir_scan.fetch(URL)
+            ir_scan.fetch(URL)
+            self.assertEqual(fetch.call_count, 1)
+            clock.return_value = 201
+            ir_scan.fetch(URL)
+            ir_scan.fetch(URL)
+            self.assertEqual(fetch.call_count, 2)
+
+    def test_stop_render_on_denial(self):
+        pages = [ROOT, dict(ROOT, url=URL + "/news", final=URL + "/news")]
+        with patch(
+            "ir_browser.render",
+            return_value={"A": dict(ROOT, status="render_http_403", kind="dynamic")},
+        ) as render:
+            enrich({"A": V}, {"A": pages}, DAY, list, lambda _: None, render)
+            render.assert_called_once()
+
+    def test_304_requires_previous_success(self):
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+        import gzip, json
+        from ir_transport import previous
+
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp) / "2026-12-29" / "page.gz"
+            path.parent.mkdir()
+            for status in ("403", "200"):
+                row = dict(ROOT, version=2, status=status, etag="test")
+                path.write_bytes(gzip.compress(json.dumps(row).encode()))
+                self.assertEqual(
+                    previous(Path(tmp) / "2026-12-30" / path.name),
+                    row if status == "200" else {},
+                )

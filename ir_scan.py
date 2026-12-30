@@ -283,7 +283,8 @@ def scan_sources(registry, reviewed, today, *, extended=True, browser=False):
                     t: (url, {h for h in hosts if blocked_until(h) <= time.time()})
                     for t, (url, hosts) in targets.items()
                     if blocked_until(urlsplit(url).hostname) <= time.time()
-                }
+                },
+                cache=CACHE / "browser",
             )
             if browser
             else {}

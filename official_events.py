@@ -158,6 +158,39 @@ def parse_expected_release(
             continue
         add(when[0], _session(before, after), _period(m[0]))
 
+    # A dated list of calls is insufficient. Bind compact quarter rows only
+    # to an explicit results-release statement immediately before the list.
+    for anchor in re.finditer(
+        r"\bwill (?:issue|release|announce) (?:its |our )?(?:20\d\d(?: and 20\d\d)? )?"
+        r"quarterly financial results(?: via press release)?"
+        r"(?: at (?:approximately )?\d{1,2}(?::\d{2})? [ap]\.m\. (?:\(ET\)|ET))?"
+        r" on the following dates:",
+        text,
+        re.I,
+    ):
+        if UNCERTAIN.search(text[max(0, anchor.start() - 65) : anchor.start()]):
+            continue
+        block = text[anchor.end() : anchor.end() + 700]
+        position = 0
+        rows = []
+        while row := re.compile(
+            rf"\s+([1-4])Q(\d{{2}})\s*[-–—:]\s*{WEEKDAY}({DAY})"
+            r"(?: \((?:previously announced|updated)\))?",
+            re.I,
+        ).match(block, position):
+            rows.append((row[3], "20" + row[2] + "Q" + row[1]))
+            position = row.end()
+        if not rows or re.match(
+            r"\s*(?:or\b|to\b|[-–—/]|\(|\dQ)", block[position:], re.I
+        ):
+            continue
+        if UNCERTAIN.search(block[: position + 60]) or re.search(
+            r"cancel|postpon|reschedul|proposed", block[: position + 60], re.I
+        ):
+            continue
+        for raw, period in rows:
+            add(raw, period=period)
+
     # Only the explicit statement linking results to an entire dated list
     # permits using the corresponding quarter rows, never a call list alone.
     for anchor in re.finditer(

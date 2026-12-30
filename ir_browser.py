@@ -1,6 +1,7 @@
 """Read public IR lists with bounded waits, without crossing the issuer trust boundary."""
 
 import asyncio
+import json, hashlib, gzip
 from collections import Counter
 from urllib.parse import urljoin, urlsplit
 from ir_discovery import allowed
@@ -15,7 +16,7 @@ READY = """() => {
 }"""
 
 
-async def render_all(targets):
+async def render_all(targets, cache=None):
     from playwright.async_api import async_playwright, TimeoutError as BrowserTimeout
 
     results = {}
@@ -32,6 +33,14 @@ async def render_all(targets):
                 links=[],
                 text="",
             )
+            if cache:
+                key = hashlib.sha256(
+                    json.dumps([url, sorted(hosts)]).encode()
+                ).hexdigest()
+                file = cache / (key + ".gz")
+                if file.exists():
+                    results[t] = json.loads(gzip.decompress(file.read_bytes()))
+                    return
             results[t] = row
             blocked = Counter()
             async with limit:
@@ -125,6 +134,10 @@ async def render_all(targets):
                     row["status"] = "render_" + type(exc).__name__
                 finally:
                     row["blocked"] = dict(blocked.most_common(6))
+                    if cache:
+                        tmp = file.with_suffix(".tmp")
+                        tmp.write_bytes(gzip.compress(json.dumps(row).encode()))
+                        tmp.replace(file)
                     await ctx.close()
 
         await asyncio.gather(*(one(t, *args) for t, args in targets.items()))
@@ -132,5 +145,7 @@ async def render_all(targets):
     return results
 
 
-def render(targets):
-    return asyncio.run(render_all(targets)) if targets else {}
+def render(targets, cache=None):
+    if cache:
+        cache.mkdir(parents=True, exist_ok=True)
+    return asyncio.run(render_all(targets, cache)) if targets else {}
