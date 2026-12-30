@@ -17,7 +17,7 @@ WITHDRAWN = re.compile(
     r"\b(?:postpon|reschedul|cancel|delay)(?:es|s|led|ed|ing)?\s+(?:(?:our|its|the|release of|quarterly|fourth|first|second|third|quarter|full.year|fiscal|20\d\d|Q[1-4])\s+){0,8}(?:earnings|financial results)|(?:earnings|financial results)(?: release| announcement)? (?:has been |was |is |will be )?(?:postponed|rescheduled|cancelled|delayed)\b",
     re.I,
 )
-OPEN = r"(?:pre-market open|before (?:the )?(?:(?:U\.S\. )?financial )?markets? opens?|before the New York Stock Exchange opens)"
+OPEN = r"(?:pre-market open|prior to (?:the )?market open|before (?:the )?(?:(?:U\.S\. )?financial )?markets? opens?|before the New York Stock Exchange opens)"
 CLOSE = r"after (?:the )?market clos(?:e|es)"
 PREDICATE = re.compile(
     rf"\b(?:(?:will (?:now )?|(?:is|are) scheduled to )(?:post|report|release|announce|publish|issue) |to (?:report|release|announce) )"
@@ -226,6 +226,12 @@ def parse_expected_release(
         rf"\bupcoming events?\s+(?P<day>{DAY})\s+(?:{QUARTER}) (?:[\w,&-]+ |inc\. |corp\. ){{0,9}}earnings release\b(?! (?:conference|call|webcast|date|estimate))",
     ]:
         for m in re.finditer(pattern, text, re.I):
+            # Page furniture on an already-issued report is not a release notice.
+            if re.search(
+                r"(?i)\bpage \d+ (?:of|/) \d+ (?:[1-4]Q\d{2,4} |Q[1-4] \d{4} )?$",
+                text[max(0, m.start() - 50) : m.start()],
+            ):
+                continue
             if UNCERTAIN.search(text[max(0, m.start() - 65) : m.end() + 25]):
                 continue
             if re.match(

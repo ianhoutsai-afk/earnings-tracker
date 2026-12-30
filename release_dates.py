@@ -4,6 +4,7 @@ from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta
 import gzip
+import os
 import hashlib
 import json
 from pathlib import Path
@@ -36,6 +37,9 @@ def fetch_news(url):
 
 
 def paced_sec(root):
+    email = os.getenv("SEC_CONTACT_EMAIL", "").strip()
+    if "@" not in email or email.lower().endswith("@example.com"):
+        raise RuntimeError("SEC contact not configured. No remote check performed.")
     lock = threading.Lock()
     last = 0
     cache = root / ".sec_cache/official"
@@ -203,8 +207,9 @@ if __name__ == "__main__":
     today = datetime.now(ZoneInfo("America/New_York")).date()
     from ir_scan import daily_ir
 
+    get = paced_sec(root)
     ir = daily_ir(rows, today)
-    checked = refresh(rows, mapping, today, paced_sec(root), ir=ir)
+    checked = refresh(rows, mapping, today, get, ir=ir)
     print(
         "Issuers checked:",
         checked,

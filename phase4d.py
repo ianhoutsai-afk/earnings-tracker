@@ -8,7 +8,6 @@ from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from datetime import date
-from urllib.parse import urlsplit
 from lxml import etree
 from ir_scan import TODAY, scan_sources
 from ir_discovery import allowed, trusted
@@ -62,6 +61,7 @@ def sec():
     email = os.getenv("SEC_CONTACT_EMAIL", "").strip()
     if "@" not in email or email.lower().endswith("@example.com"):
         rows = {c: dict(status="not_configured") for c in ciks}
+        print("::warning::SEC verification skipped. No valid contact configured.")
     else:
         get = paced_sec(Path("."))
         with ThreadPoolExecutor(max_workers=4) as pool:
@@ -71,14 +71,21 @@ def sec():
 
 
 def history():
-    if not (OUT / "previous.json").exists():
-        return {}
-    old = load("previous")
-    if date.fromisoformat(old["day"]) >= TODAY:
-        return {}
+    # Retain last verified URLs through a transient outage, never the date itself
+    # as current evidence. Newer verified observations supersede older ones.
+    snapshots = [
+        load(n) for n in ("combined", "previous") if (OUT / (n + ".json")).exists()
+    ]
+    rows = {}
+    for snapshot in sorted(snapshots, key=lambda x: x["day"]):
+        if date.fromisoformat(snapshot["day"]) >= TODAY:
+            continue
+        for t, r in snapshot["rows"].items():
+            if r.get("status") == "confirmed":
+                rows[t] = dict(r, observedOn=r.get("observedOn", snapshot["day"]))
     return {
         t: r
-        for t, r in old["rows"].items()
+        for t, r in rows.items()
         if t in SOURCES
         and r.get("cik") == SOURCES[t]["cik"]
         and r.get("status") == "confirmed"
@@ -88,10 +95,12 @@ def history():
 
 def ir():
     registry = json.loads(json.dumps(SOURCES))
-    for t, r in history().items():
-        url = r["sourceUrl"]
-        if allowed(url, trusted(registry[t])):
-            registry[t]["entrypoints"]["tracked"] = url
+    previous = history()
+    if previous:
+        save(
+            "previous",
+            dict(day=max(r["observedOn"] for r in previous.values()), rows=previous),
+        )
     rows = scan_sources(registry, {}, TODAY, browser=True)
     save("automatic", pack(rows))
     active = {
@@ -105,6 +114,11 @@ def ir():
         for t, r in REVIEWS.items()
         if t in active
     }
+    for t, r in previous.items():
+        url = r.get("sourceUrl") or ""
+        if allowed(url, trusted(registry[t])):
+            active[t] = registry[t]
+            active[t]["entrypoints"]["tracked"] = url
     reviewed = scan_sources(active, hints, TODAY, browser=True)
     save("reviewed", pack(reviewed))
 
@@ -191,6 +205,7 @@ def report():
         )
         rows[t] = row
     save("combined", pack(rows))
+    save("combined-" + TODAY.isoformat(), pack(rows))
     with (OUT / "comparison.csv").open("w", encoding="utf-8-sig", newline="") as f:
         w = csv.DictWriter(
             f,
