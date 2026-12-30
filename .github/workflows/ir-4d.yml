@@ -21,13 +21,18 @@ jobs:
         with:
           python-version: '3.11'
       - run: python -m pip install -r requirements-ir.txt
-      - run: python -m unittest -q test_release_dates test_phase4d test_ir_scan test_ir_events test_ir_round2 test_ir_media
+      - run: python -m unittest -q test_release_dates test_phase4d test_ir_scan test_ir_events test_ir_round2 test_ir_media test_sec_probe
       - if: matrix.source == 'sec'
         env:
           SEC_CONTACT_EMAIL: ${{ secrets.SEC_CONTACT_EMAIL }}
           SEC_PROXY_URL: ${{ secrets.SEC_PROXY_URL }}
-          PROXY_TOKEN: ${{ secrets.PROXY_TOKEN }}
-        run: python -u phase4d.py sec
+          PROXY_TOKEN: ${{ secrets.PROXY_TOKEN || secrets.SEC_PROXY_TOKEN }}
+        run: |
+          python -u sec_probe.py
+          if grep -qx 'SEC_USE_DIRECT=1' "$GITHUB_ENV"; then
+            unset SEC_PROXY_URL PROXY_TOKEN
+          fi
+          python -u phase4d.py sec
       - if: matrix.source == 'ir'
         run: python -u phase4d.py ir
       - uses: actions/upload-artifact@v4
