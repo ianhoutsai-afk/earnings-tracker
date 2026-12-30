@@ -3224,14 +3224,20 @@
   {
     "ticker": "IBKR",
     "name": "Interactive Brokers Group, Inc.",
-    "reportDate": "2027-01-26",
+    "reportDate": "2027-01-19",
     "reportDateSource": "third_party_estimate",
     "reportDateSourceUrl": null,
     "bmo_amc": null,
     "eps": "-",
     "revenue": "-",
     "latestPublishedQuarter": "2026 Q3",
-    "latestPublishedDate": "2026-10-15"
+    "latestPublishedDate": "2026-10-15",
+    "dateChange": {
+      "from": "2027-01-26",
+      "to": "2027-01-19",
+      "seen": "2026-12-30",
+      "wasOfficial": false
+    }
   },
   {
     "ticker": "ICE",
@@ -3410,14 +3416,20 @@
   {
     "ticker": "JCI",
     "name": "Johnson Controls International ",
-    "reportDate": "2027-02-03",
+    "reportDate": "2027-01-26",
     "reportDateSource": "third_party_estimate",
     "reportDateSourceUrl": null,
     "bmo_amc": null,
     "eps": "-",
     "revenue": "-",
     "latestPublishedQuarter": "2026 Q4",
-    "latestPublishedDate": "2026-10-27"
+    "latestPublishedDate": "2026-10-27",
+    "dateChange": {
+      "from": "2027-02-03",
+      "to": "2027-01-26",
+      "seen": "2026-12-30",
+      "wasOfficial": false
+    }
   },
   {
     "ticker": "JPM",
