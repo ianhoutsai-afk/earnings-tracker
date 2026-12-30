@@ -31,7 +31,7 @@ STORY = re.compile(
     re.I,
 )
 INTENT = re.compile(
-    r"\bto (?:announce|release|report|host|hold|issue|webcast)|schedule|release date|announces? .{0,50}(?:call|date|timing)|updates? date|reminder|postpon|cancel|reschedul|conference call|earnings call|earnings date",
+    r"quarterly.{0,32}release dates|report.{0,55}quarter|webcast.{0,25}discuss|\bto (?:announce|release|report|host|hold|issue|webcast)|schedule|release date|announces? .{0,50}(?:call|date|timing)|updates? date|reminder|postpon|cancel|reschedul|conference call|earnings call|earnings date",
     re.I,
 )
 
@@ -194,7 +194,7 @@ def stories(page, v, today):
             score += 8
         if years:
             score += min(4, max(years) - today.year + 2)
-        if re.search(r"to (?:release|announce|report)|release date", key):
+        if re.search(r"to (?:release|announce|report|host)|release date|earnings call", key):
             score += 3
         ranked[url] = max(score, ranked.get(url, 0))
     return sorted(ranked, key=ranked.get, reverse=True)[:4]

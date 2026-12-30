@@ -3,6 +3,10 @@
 import json, re, hashlib, gzip
 from concurrent.futures import ThreadPoolExecutor
 from threading import Lock
+import time
+from ir_transport import pace, retry_at, previous, validators
+
+Q4_HOSTS = set()
 from functools import lru_cache
 from pathlib import Path
 from urllib.parse import urljoin, urlsplit, urldefrag
@@ -10,8 +14,9 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 from lxml import html
 from ir_media import BLOCKED, enrich, feed_items
-from ir_pdf import extract_pdf_text
+from ir_pdf import extract_pdf_text, calendar_text
 from ir_browser import render
+from ir_diagnostics import explain
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 import requests
@@ -35,21 +40,35 @@ def host_lock(host):
 
 
 def limited(host):
-    return CACHE / (hashlib.sha256(host.encode()).hexdigest() + ".429")
+    return CACHE.parent / (hashlib.sha256(host.encode()).hexdigest() + ".429")
+
+
+def blocked_until(host):
+    try:
+        return float(limited(host).read_text())
+    except (OSError, ValueError):
+        return 0
 
 
 def fetch(url):
     host = urlsplit(url).hostname
     with host_lock(host):
-        if path(url).exists():
-            return read(url)
-        if limited(host).exists():
-            row = dict(url=url, status="deferred_429", links=[], text="")
-            path(url).write_bytes(gzip.compress(json.dumps(row).encode()))
-            return row
-        row = fetch_once(url)
-        if row["status"] == "429":
-            limited(host).touch()
+        old = read(url) if path(url).exists() else {}
+        if old and (old["status"] not in ("429", "deferred_429") or old.get("retried")):
+            return old
+        until = blocked_until(host)
+        if until > time.time():
+            if old:
+                return old
+            row = dict(url=url, status="deferred_429", links=[], text="", retryAt=until)
+        else:
+            pace(host, "q4" if host in Q4_HOSTS else None)
+            row = fetch_once(url)
+            if old:
+                row["retried"] = True
+            if row["status"] == "429":
+                limited(host).write_text(str(row.get("retryAt", retry_at(None))))
+        path(url).write_bytes(gzip.compress(json.dumps(row).encode()))
         return row
 
 
@@ -63,28 +82,49 @@ def fetch_once(url):
     }
     try:
         with requests.Session() as session:
-            session.mount("https://", HTTPAdapter(max_retries=Retry(
-                total=1, status_forcelist=(502, 503, 504), raise_on_status=False,
-                respect_retry_after_header=False)))
+            session.mount(
+                "https://",
+                HTTPAdapter(
+                    max_retries=Retry(
+                        total=2,
+                        connect=1,
+                        read=1,
+                        backoff_factor=1,
+                        status_forcelist=(502, 503, 504),
+                        raise_on_status=False,
+                        respect_retry_after_header=False,
+                    )
+                ),
+            )
             return download(session, url, out)
     except Exception as exc:
         out["status"] = type(exc).__name__
-    path(url).write_bytes(gzip.compress(json.dumps(out).encode()))
     return out
 
 
 def download(session, url, out):
     try:
+        prior = previous(path(url))
         with session.get(
             url,
             headers={
-                "User-Agent": "EarningsTracker/1.0 (+https://ianhoutsai-afk.github.io/earnings-tracker/)"
+                **validators(prior),
+                "User-Agent": "EarningsTracker/1.0 (+https://ianhoutsai-afk.github.io/earnings-tracker/)",
             },
             timeout=(6, 12),
             stream=True,
         ) as r:
             out.update(status=str(r.status_code), final=r.url)
+            if r.status_code == 429:
+                out["retryAt"] = retry_at(r.headers.get("Retry-After"))
+            if r.status_code == 304 and prior and r.url == url and validators(prior):
+                return dict(prior, at=out["at"], revalidated=True)
             if r.status_code == 200:
+                out.update(
+                    version=2,
+                    etag=r.headers.get("ETag"),
+                    modified=r.headers.get("Last-Modified"),
+                )
                 body = bytearray()
                 for chunk in r.iter_content(65536):
                     body.extend(chunk)
@@ -93,10 +133,18 @@ def download(session, url, out):
                 b = bytes(body)
                 if len(b) > 6 * 1024 * 1024:
                     out["status"] = "truncated"
-                elif b.startswith(b"%PDF") or "application/pdf" in r.headers.get("Content-Type", ""):
+                elif b.startswith(b"%PDF") or "application/pdf" in r.headers.get(
+                    "Content-Type", ""
+                ):
                     text = extract_pdf_text(b)
-                    out.update(kind="pdf", text=text, status="200" if text else "pdf_unreadable")
-                elif re.search(br"<(?:rss|feed|rdf:RDF)\b", b[:2048], re.I) or re.search(
+                    out.update(
+                        kind="pdf",
+                        text=text,
+                        status="200" if text else "pdf_unreadable",
+                    )
+                elif re.search(
+                    rb"<(?:rss|feed|rdf:RDF)\b", b[:2048], re.I
+                ) or re.search(
                     r"application/(rss|atom)\+xml", r.headers.get("Content-Type", "")
                 ):
                     out.update(kind="feed", status="feed_unreadable")
@@ -106,29 +154,44 @@ def download(session, url, out):
                 else:
                     tree = html.fromstring(b)
                     scripts = len(tree.xpath("//script"))
-                    for e in tree.xpath("//link[@href and (contains(@type,'rss') or contains(@type,'atom'))]"):
-                        out["links"].append(["RSS " + e.get("title", ""), urljoin(r.url, e.get("href"))])
+                    for e in tree.xpath(
+                        "//link[@href and (contains(@type,'rss') or contains(@type,'atom'))]"
+                    ):
+                        out["links"].append(
+                            ["RSS " + e.get("title", ""), urljoin(r.url, e.get("href"))]
+                        )
                     for e in tree.xpath("//style|//script|//noscript|//svg"):
                         e.drop_tree()
                     out["title"] = " ".join(tree.xpath("//title/text()"))[:180]
                     out["text"] = " ".join(" ".join(tree.itertext()).split())
                     for e in tree.xpath("//a[@href]"):
                         link = urldefrag(urljoin(r.url, e.get("href")))[0]
-                        label = " ".join(e.text_content().split()) or e.get("aria-label") or e.get("title") or ""
+                        label = (
+                            " ".join(e.text_content().split())
+                            or e.get("aria-label")
+                            or e.get("title")
+                            or ""
+                        )
                         if link.startswith("https://") and len(link) < 500 and label:
                             out["links"].append([label[:260], link])
                     blocked = BLOCKED.search(out["title"] + " " + out["text"][:180])
                     if len(out["text"]) < 150 or blocked:
                         out["status"] = "unreadable"
-                    if scripts and not blocked and (
-                        len(out["text"]) < 500 or re.search(
-                            br"module_(?:news|event)|q4\.(?:news|event)|data-reactroot|id=[\x22\x27](?:root|app|__next)[\x22\x27]|enable javascript|loading\.{3}",
-                            b, re.I)
+                    if (
+                        scripts
+                        and not blocked
+                        and (
+                            len(out["text"]) < 500
+                            or re.search(
+                                rb"module_(?:news|event)|q4\.(?:news|event)|data-reactroot|id=[\x22\x27](?:root|app|__next)[\x22\x27]|enable javascript|loading\.{3}",
+                                b,
+                                re.I,
+                            )
+                        )
                     ):
                         out["dynamic"] = True
     except Exception as exc:
         out["status"] = type(exc).__name__
-    path(url).write_bytes(gzip.compress(json.dumps(out).encode()))
     return out
 
 
@@ -136,10 +199,14 @@ def run(urls):
     CACHE.mkdir(exist_ok=True, parents=True)
     from collections import Counter
 
-    with ThreadPoolExecutor(max_workers=10) as pool:
-        print(
-            Counter(r["status"] for r in pool.map(fetch, sorted(set(urls)))), flush=True
-        )
+    from itertools import zip_longest
+
+    groups = {}
+    for u in sorted(set(urls)):
+        groups.setdefault(urlsplit(u).hostname, []).append(u)
+    ordered = (u for row in zip_longest(*groups.values()) for u in row if u)
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        print(Counter(r["status"] for r in pool.map(fetch, ordered)), flush=True)
 
 
 def targets(record, depth=1):
@@ -168,6 +235,9 @@ def urls_for(v, today):
 
 
 def crawl(s, today):
+    Q4_HOSTS.update(
+        urlsplit(v["ir"]).hostname for v in s.values() if v.get("layout") == "q4"
+    )
     run(u for v in s.values() for u in entries(v))
     run(u for v in s.values() for u in indexes(v))
     run(u for v in s.values() for u in urls_for(v, today))
@@ -205,21 +275,38 @@ def scan_sources(registry, reviewed, today, *, extended=True, browser=False):
     }
     run(r["sourceUrl"] for r in active.values())
     base = {t: pages(v, today) for t, v in registry.items()}
-    def render_allowed(targets):
-        return render({t: (url, {h for h in hosts if not limited(h).exists()})
-                       for t, (url, hosts) in targets.items()
-                       if not limited(urlsplit(url).hostname).exists()}) if browser else {}
 
-    extras = (enrich(registry, base, today, run, read, render_allowed)
-              if extended else {})
+    def render_allowed(targets):
+        rows = (
+            render(
+                {
+                    t: (url, {h for h in hosts if blocked_until(h) <= time.time()})
+                    for t, (url, hosts) in targets.items()
+                    if blocked_until(urlsplit(url).hostname) <= time.time()
+                }
+            )
+            if browser
+            else {}
+        )
+
+        for r in rows.values():
+            if r.get("limited"):
+                limited(r["limited"]).write_text(str(retry_at(r.get("retryAfter"))))
+        return rows
+
+    extras = (
+        enrich(registry, base, today, run, read, render_allowed) if extended else {}
+    )
     results = {}
     for t, v in registry.items():
         records = {r["url"]: r for r in base[t]}
         for r in extras.get(t, []):
             records[r["url"] + ("#render" if r.get("kind") == "dynamic" else "")] = r
         if not extended:
-            records = {k: dict(r, status="unsupported") if r.get("kind") else r
-                       for k, r in records.items()}
+            records = {
+                k: dict(r, status="unsupported") if r.get("kind") else r
+                for k, r in records.items()
+            }
         prior = active.get(t)
         if prior:
             records[prior["sourceUrl"]] = read(prior["sourceUrl"])
@@ -243,14 +330,28 @@ def scan_sources(registry, reviewed, today, *, extended=True, browser=False):
                 for u, r in records.items()
                 if r not in available
             },
-            media=[dict(url=r["url"], kind=r["kind"], status=r["status"]
-                        if allowed(r.get("final", r["url"]), hosts) else "redirect")
-                   for r in records.values() if "kind" in r],
+            media=[
+                dict(
+                    url=r["url"],
+                    kind=r["kind"],
+                    diagnostics={
+                        k: r[k] for k in ("listReady", "blocked", "limited") if k in r
+                    },
+                    status=(
+                        r["status"]
+                        if allowed(r.get("final", r["url"]), hosts)
+                        else "redirect"
+                    ),
+                )
+                for r in records.values()
+                if "kind" in r
+            ],
             candidates=[],
         )
         results[t] = outcome
         if v["identity"] != "mapped":
             outcome["status"] = "identity_review"
+            outcome["reason"] = "identity_review"
             continue
         documents = []
         for r in available:
@@ -261,7 +362,7 @@ def scan_sources(registry, reviewed, today, *, extended=True, browser=False):
             else:
                 documents.append(r)
         for r in documents:
-            txt = r["text"]
+            txt = calendar_text(r["text"]) if r.get("kind") == "pdf" else r["text"]
             headline = r.get("title", "")
             if re.search(
                 r"(?i)(postpon|reschedul|cancel|delay).{0,60}(earnings|results)|(earnings|results).{0,60}(postpon|reschedul|cancel|delay)",
@@ -277,8 +378,10 @@ def scan_sources(registry, reviewed, today, *, extended=True, browser=False):
                 event = parse_expected_release(
                     txt, today, reject_conflicts=True, include_period=True
                 )
-            except ValueError:
-                outcome["status"] = "uncertain"
+            except ValueError as exc:
+                outcome["status"] = (
+                    "conflict" if "Conflicting" in str(exc) else "uncertain"
+                )
                 continue
             if matched:
                 fragment = review_window(txt, prior["date"])
@@ -323,6 +426,13 @@ def scan_sources(registry, reviewed, today, *, extended=True, browser=False):
                 if len({e["date"] for e in outcome["candidates"]}) == 1
                 else "conflict"
             )
+        planned = {
+            u
+            for page in records.values()
+            for u in stories(page, v, today)
+            if u in records
+        }
+        explain(outcome, records, documents, planned)
     print("IR outcomes:", Counter(r["status"] for r in results.values()))
     return results
 
@@ -351,7 +461,8 @@ def daily_ir(rows, today, *, automatic_only=False, browser=False):
     results = scan_sources(
         {t: sources[t] for t in pending if t in sources},
         {} if automatic_only else json.loads(Path("ir_reviewed.json").read_text()),
-        today, browser=browser,
+        today,
+        browser=browser,
     )
     audit = Path(".sec_cache/audit")
     audit.mkdir(parents=True, exist_ok=True)
@@ -375,5 +486,6 @@ if __name__ == "__main__":
     daily_ir(
         [{"ticker": t} for t in json.loads(Path("ir_sources.json").read_text())],
         TODAY,
-        automatic_only=args.automatic_only, browser=args.browser,
+        automatic_only=args.automatic_only,
+        browser=args.browser,
     )

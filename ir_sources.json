@@ -14,7 +14,10 @@
       "results": "https://investors.3m.com/news-events/earnings-releases",
       "events": "https://investors.3m.com/news-events/events-presentations"
     },
-    "layout": "detail"
+    "layout": "detail",
+    "feeds": [
+      "https://investors.3m.com/news-events/press-releases/rss"
+    ]
   },
   "AOS": {
     "name": "A.O. Smith Corporation",
@@ -105,7 +108,10 @@
       "events": "https://ir.amd.com/news-events/ir-calendar",
       "results": "https://ir.amd.com/financial-information/financial-results"
     },
-    "layout": "detail"
+    "layout": "detail",
+    "feeds": [
+      "https://ir.amd.com/news-events/press-releases/rss"
+    ]
   },
   "BE": {
     "name": "Bloom Energy",
@@ -139,7 +145,11 @@
       "events": "https://ir.fedexfreight.com/news-events/events-presentation",
       "results": "https://ir.fedexfreight.com/financial-information/quarterly-results"
     },
-    "layout": "detail"
+    "layout": "detail",
+    "feeds": [
+      "https://ir.fedexfreight.com/news-events/press-releases/rss",
+      "https://ir.fedexfreight.com/rss-news-feed"
+    ]
   },
   "FERG": {
     "name": "Ferguson Enterprises",
@@ -219,7 +229,11 @@
       "events": "https://investor.marvell.com/news-events/ir-calendar",
       "results": "https://investor.marvell.com/financial-information/financial-results"
     },
-    "layout": "detail"
+    "layout": "detail",
+    "feeds": [
+      "https://investor.marvell.com/news-events/press-releases/rss",
+      "https://investor.marvell.com/rss-news-feed"
+    ]
   },
   "P": {
     "name": "Everpure",
@@ -303,7 +317,10 @@
       "news": "https://investors.aflac.com/press-releases/default.aspx",
       "events": "https://investors.aflac.com/events-and-presentations/events-calendar/default.aspx"
     },
-    "layout": "q4"
+    "layout": "q4",
+    "feeds": [
+      "https://investors.aflac.com/rss/PressRelease.aspx"
+    ]
   },
   "A": {
     "name": "Agilent Technologies, Inc.",
@@ -746,7 +763,10 @@
       "events": "https://ir.apollo.com/news-events/events",
       "results": "https://ir.apollo.com/financial-results"
     },
-    "layout": "detail"
+    "layout": "detail",
+    "feeds": [
+      "https://ir.apollo.com/news-events/press-releases/rss"
+    ]
   },
   "AAPL": {
     "name": "Apple Inc.",
@@ -765,6 +785,9 @@
     "layout": "q4",
     "approvedHosts": [
       "www.apple.com"
+    ],
+    "feeds": [
+      "https://www.apple.com/newsroom/rss-feed.rss"
     ]
   },
   "AMAT": {
@@ -1073,7 +1096,11 @@
       "events": "https://investors.ball.com/news-presentations/news-presentations",
       "results": "https://investors.ball.com/financial-results"
     },
-    "layout": "detail"
+    "layout": "detail",
+    "feeds": [
+      "https://investors.ball.com/news-presentations/press-releases/rss",
+      "https://investors.ball.com/rss-news-feed"
+    ]
   },
   "BAC": {
     "name": "Bank of America Corporation",
@@ -1163,7 +1190,10 @@
       "news": "https://investors.bio-techne.com/press-releases",
       "results": "https://investors.bio-techne.com/financial-results"
     },
-    "layout": "generic"
+    "layout": "generic",
+    "feeds": [
+      "https://investors.bio-techne.com/rss"
+    ]
   },
   "BIIB": {
     "name": "Biogen Inc.",
@@ -1293,7 +1323,10 @@
     "entrypoints": {
       "events": "https://investors.bostonscientific.com/events-and-presentations"
     },
-    "layout": "investorroom"
+    "layout": "investorroom",
+    "feeds": [
+      "https://investors.bostonscientific.com/rss/events-and-presentations"
+    ]
   },
   "BMY": {
     "name": "Bristol-Myers Squibb Company",
@@ -1531,7 +1564,10 @@
     "entrypoints": {
       "news": "https://www.carnivalcorp.com/media-center/news-releases/"
     },
-    "layout": "wordpress"
+    "layout": "wordpress",
+    "feeds": [
+      "https://www.carnivalcorp.com/feed/"
+    ]
   },
   "CARR": {
     "name": "Carrier Global Corporation",
@@ -1627,7 +1663,10 @@
       "news": "https://ir.cbre.com/press-releases",
       "results": "https://ir.cbre.com/financial-reports/financial-results"
     },
-    "layout": "detail"
+    "layout": "detail",
+    "feeds": [
+      "https://ir.cbre.com/press-releases/rss"
+    ]
   },
   "CDW": {
     "name": "CDW Corporation",
@@ -1678,7 +1717,10 @@
       "events": "https://investors.centene.com/events-presentations",
       "results": "https://investors.centene.com/financial-results"
     },
-    "layout": "investorroom"
+    "layout": "investorroom",
+    "feeds": [
+      "https://investors.centene.com/press-releases?pagetemplate=rss"
+    ]
   },
   "CNP": {
     "name": "CenterPoint Energy, Inc (Holdin",
@@ -1991,7 +2033,11 @@
       "news": "https://investors.coca-colacompany.com/news-events/press-releases",
       "events": "https://investors.coca-colacompany.com/news-events/events"
     },
-    "layout": "detail"
+    "layout": "detail",
+    "feeds": [
+      "https://investors.coca-colacompany.com/news-events/press-releases/rss",
+      "https://investors.coca-colacompany.com/rss-news-feed"
+    ]
   },
   "CTSH": {
     "name": "Cognizant Technology Solutions ",
@@ -2143,7 +2189,11 @@
       "events": "https://ir.cbrands.com/news-events/ir-calendar",
       "results": "https://ir.cbrands.com/financial-information/financial-results"
     },
-    "layout": "detail"
+    "layout": "detail",
+    "feeds": [
+      "https://ir.cbrands.com/news-events/press-releases/rss",
+      "https://ir.cbrands.com/rss-news-feed"
+    ]
   },
   "CEG": {
     "name": "Constellation Energy Corporatio",
@@ -2270,7 +2320,10 @@
       "news": "https://www.crh.com/news-media/press-releases/",
       "events": "https://www.crh.com/investors/financial-calendar-2/"
     },
-    "layout": "wordpress"
+    "layout": "wordpress",
+    "feeds": [
+      "https://www.crh.com/feed/"
+    ]
   },
   "CRWD": {
     "name": "CrowdStrike Holdings, Inc.",
@@ -2326,7 +2379,10 @@
       "events": "https://investor.cummins.com/events-presentations",
       "results": "https://investor.cummins.com/sec-filings/quarterly-reports"
     },
-    "layout": "detail"
+    "layout": "detail",
+    "feeds": [
+      "https://investor.cummins.com/news/rss"
+    ]
   },
   "CVS": {
     "name": "CVS Health Corporation",
@@ -2359,7 +2415,10 @@
       "events": "https://investors.danaher.com/events-presentations",
       "results": "https://investors.danaher.com/quarterly-earnings?cat=30"
     },
-    "layout": "investorroom"
+    "layout": "investorroom",
+    "feeds": [
+      "https://investors.danaher.com/press-releases?pagetemplate=rss"
+    ]
   },
   "DRI": {
     "name": "Darden Restaurants, Inc.",
@@ -2403,7 +2462,10 @@
       "news": "https://investors.davita.com/news-releases/",
       "events": "https://investors.davita.com/events/"
     },
-    "layout": "investorroom"
+    "layout": "investorroom",
+    "feeds": [
+      "https://investors.davita.com/feed/"
+    ]
   },
   "DECK": {
     "name": "Deckers Outdoor Corporation",
@@ -2420,7 +2482,11 @@
       "events": "https://ir.deckers.com/news-events/ir-calendar",
       "results": "https://ir.deckers.com/financial-information/financial-results"
     },
-    "layout": "detail"
+    "layout": "detail",
+    "feeds": [
+      "https://ir.deckers.com/news-events/press-releases/rss",
+      "https://ir.deckers.com/rss-news-feed"
+    ]
   },
   "DE": {
     "name": "Deere & Company",
@@ -2455,7 +2521,11 @@
       "events": "https://investors.delltechnologies.com/news-events/events",
       "results": "https://investors.delltechnologies.com/financial-information/financial-results"
     },
-    "layout": "detail"
+    "layout": "detail",
+    "feeds": [
+      "https://investors.delltechnologies.com/news-events/press-releases/rss",
+      "https://investors.delltechnologies.com/rss-news-feed"
+    ]
   },
   "DAL": {
     "name": "Delta Air Lines, Inc.",
@@ -2558,7 +2628,10 @@
       "events": "https://corporate.dollartree.com/investors/news-events/ir-calendar",
       "results": "https://corporate.dollartree.com/investors/financial-information/financial-results"
     },
-    "layout": "detail"
+    "layout": "detail",
+    "feeds": [
+      "https://corporate.dollartree.com/investors/news-events/press-releases/rss"
+    ]
   },
   "D": {
     "name": "Dominion Energy, Inc.",
@@ -2861,7 +2934,11 @@
       "events": "https://ir.emerson.com/news-events/ir-calendar",
       "results": "https://ir.emerson.com/financial-info/financial-results"
     },
-    "layout": "detail"
+    "layout": "detail",
+    "feeds": [
+      "https://ir.emerson.com/news-events/press-releases/rss",
+      "https://ir.emerson.com/rss-news-feed"
+    ]
   },
   "ETR": {
     "name": "Entergy Corporation",
@@ -2943,7 +3020,10 @@
       "events": "https://investor.equifax.com/news-events/ir-calendar",
       "results": "https://investor.equifax.com/financial-information/financial-results"
     },
-    "layout": "detail"
+    "layout": "detail",
+    "feeds": [
+      "https://investor.equifax.com/news-events/press-releases/rss"
+    ]
   },
   "EQIX": {
     "name": "Equinix, Inc.",
@@ -3150,7 +3230,10 @@
       "news": "https://investor.exxonmobil.com/company-information/press-releases",
       "results": "https://investor.exxonmobil.com/earnings/financial-results"
     },
-    "layout": "detail"
+    "layout": "detail",
+    "feeds": [
+      "https://investor.exxonmobil.com/company-information/press-releases/rss"
+    ]
   },
   "FFIV": {
     "name": "F5, Inc.",
@@ -3364,7 +3447,11 @@
       "events": "https://investors.fortive.com/news-events/events",
       "results": "https://investors.fortive.com/financial-information/financial-results"
     },
-    "layout": "detail"
+    "layout": "detail",
+    "feeds": [
+      "https://investors.fortive.com/news-events/press-releases/rss",
+      "https://investors.fortive.com/rss-news-feed"
+    ]
   },
   "FOXA": {
     "name": "Fox Corporation",
@@ -3379,7 +3466,10 @@
     "entrypoints": {
       "news": "https://www.foxcorporation.com/news/press-releases/"
     },
-    "layout": "gcs"
+    "layout": "gcs",
+    "feeds": [
+      "https://www.foxcorporation.com/news/press-releases/feed/"
+    ]
   },
   "FOX": {
     "name": "Fox Corporation",
@@ -3394,7 +3484,10 @@
     "entrypoints": {
       "news": "https://www.foxcorporation.com/news/press-releases/"
     },
-    "layout": "gcs"
+    "layout": "gcs",
+    "feeds": [
+      "https://www.foxcorporation.com/news/press-releases/feed/"
+    ]
   },
   "BEN": {
     "name": "Franklin Resources, Inc.",
@@ -3504,7 +3597,10 @@
       "news": "https://www.gevernova.com/news/media-hub?type%5Bpress_release%5D=press_release",
       "events": "https://www.gevernova.com/investors/events"
     },
-    "layout": "generic"
+    "layout": "generic",
+    "feeds": [
+      "https://www.gevernova.com/news/subscribe/all/rss.xml"
+    ]
   },
   "GEN": {
     "name": "Gen Digital Inc.",
@@ -3600,7 +3696,10 @@
     "entrypoints": {
       "news": "https://www.genpt.com/press-releases"
     },
-    "layout": "investorroom"
+    "layout": "investorroom",
+    "feeds": [
+      "https://www.genpt.com/press-releases?pagetemplate=rss"
+    ]
   },
   "GILD": {
     "name": "Gilead Sciences, Inc.",
@@ -3634,7 +3733,10 @@
       "events": "https://investors.globalpayments.com/news-events/events-presentations",
       "results": "https://investors.globalpayments.com/financial-information/financial-results"
     },
-    "layout": "detail"
+    "layout": "detail",
+    "feeds": [
+      "https://investors.globalpayments.com/news-events/press-releases/rss"
+    ]
   },
   "GL": {
     "name": "Globe Life Inc.",
@@ -3820,7 +3922,11 @@
       "news": "https://ir.hilton.com/news-events/investor-news",
       "events": "https://ir.hilton.com/news-events/ir-calendar"
     },
-    "layout": "detail"
+    "layout": "detail",
+    "feeds": [
+      "https://ir.hilton.com/news-events/investor-news/rss",
+      "https://ir.hilton.com/rss-news-feed"
+    ]
   },
   "HD": {
     "name": "Home Depot, Inc. (The)",
@@ -3836,7 +3942,10 @@
       "news": "https://ir.homedepot.com/news-releases",
       "events": "https://ir.homedepot.com/events-and-presentations"
     },
-    "layout": "generic"
+    "layout": "generic",
+    "feeds": [
+      "https://ir.homedepot.com/rss"
+    ]
   },
   "HON": {
     "name": "Honeywell International Inc.",
@@ -3965,7 +4074,11 @@
       "events": "https://ir.huntington.com/news-presentations/events-and-presentations",
       "results": "https://ir.huntington.com/financial-information/financial-results"
     },
-    "layout": "detail"
+    "layout": "detail",
+    "feeds": [
+      "https://ir.huntington.com/news-presentations/press-releases/rss",
+      "https://ir.huntington.com/rss-news-feed"
+    ]
   },
   "HII": {
     "name": "Huntington Ingalls Industries, ",
@@ -4034,7 +4147,11 @@
       "events": "https://ir.idexx.com/news-events/ir-calendar",
       "results": "https://ir.idexx.com/financial-results"
     },
-    "layout": "detail"
+    "layout": "detail",
+    "feeds": [
+      "https://ir.idexx.com/news-events/press-releases/rss",
+      "https://ir.idexx.com/rss-news-feed"
+    ]
   },
   "ITW": {
     "name": "Illinois Tool Works Inc.",
@@ -4116,7 +4233,10 @@
       "events": "https://www.intc.com/news-events/ir-calendar",
       "results": "https://www.intc.com/financial-info/financial-results"
     },
-    "layout": "detail"
+    "layout": "detail",
+    "feeds": [
+      "https://www.intc.com/news-events/press-releases/rss"
+    ]
   },
   "IBKR": {
     "name": "Interactive Brokers Group, Inc.",
@@ -4200,7 +4320,11 @@
       "events": "https://investors.intuit.com/news-events/ir-calendar",
       "results": "https://investors.intuit.com/financial-information/financial-results"
     },
-    "layout": "detail"
+    "layout": "detail",
+    "feeds": [
+      "https://investors.intuit.com/news-events/press-releases/rss",
+      "https://investors.intuit.com/rss-news-feed"
+    ]
   },
   "ISRG": {
     "name": "Intuitive Surgical, Inc.",
@@ -4497,7 +4621,11 @@
       "events": "https://investors.kimcorealty.com/presentations-events/events",
       "results": "https://investors.kimcorealty.com/filings-results/financial-results"
     },
-    "layout": "detail"
+    "layout": "detail",
+    "feeds": [
+      "https://investors.kimcorealty.com/news/rss",
+      "https://investors.kimcorealty.com/rss-news-feed"
+    ]
   },
   "KMI": {
     "name": "Kinder Morgan, Inc.",
@@ -4544,7 +4672,10 @@
       "events": "https://ir.kla.com/news-events/ir-calendar",
       "results": "https://ir.kla.com/financial-information/financial-results"
     },
-    "layout": "detail"
+    "layout": "detail",
+    "feeds": [
+      "https://ir.kla.com/news-events/press-releases/rss"
+    ]
   },
   "KHC": {
     "name": "The Kraft Heinz Company",
@@ -4594,7 +4725,10 @@
       "events": "https://investors.l3harris.com/events-and-presentations/default.aspx",
       "results": "https://investors.l3harris.com/financials/quarterly-results/default.aspx"
     },
-    "layout": "q4"
+    "layout": "q4",
+    "feeds": [
+      "https://www.l3harris.com/feeds/newsroom/rss.xml"
+    ]
   },
   "LH": {
     "name": "Labcorp Holdings Inc.",
@@ -5082,7 +5216,10 @@
       "events": "https://investors.mgmresorts.com/events-and-presentations",
       "results": "https://investors.mgmresorts.com/quarterly-results"
     },
-    "layout": "investorroom"
+    "layout": "investorroom",
+    "feeds": [
+      "https://investors.mgmresorts.com/news-releases?pagetemplate=rss"
+    ]
   },
   "MCHP": {
     "name": "Microchip Technology Incorporat",
@@ -5099,7 +5236,11 @@
       "news": "https://ir.microchip.com/news-events/press-releases",
       "events": "https://ir.microchip.com/news-events/ir-calendar"
     },
-    "layout": "detail"
+    "layout": "detail",
+    "feeds": [
+      "https://ir.microchip.com/news-events/press-releases/rss",
+      "https://ir.microchip.com/rss-news-feed"
+    ]
   },
   "MU": {
     "name": "Micron Technology, Inc.",
@@ -5165,7 +5306,11 @@
       "events": "https://investors.modernatx.com/events-presentations",
       "results": "https://investors.modernatx.com/quarterly-results"
     },
-    "layout": "generic"
+    "layout": "generic",
+    "feeds": [
+      "https://investors.modernatx.com/feed/rss2",
+      "https://investors.modernatx.com/feed/atom"
+    ]
   },
   "TAP": {
     "name": "Molson Coors Beverage Company",
@@ -5425,7 +5570,10 @@
       "events": "https://investors.nike.com/news-events/ir-calendar",
       "results": "https://investors.nike.com/financial-information/financial-results"
     },
-    "layout": "detail"
+    "layout": "detail",
+    "feeds": [
+      "https://investors.nike.com/news-events/press-releases/rss"
+    ]
   },
   "NI": {
     "name": "NiSource Inc",
@@ -5474,7 +5622,10 @@
       "events": "https://norfolksouthern.investorroom.com/events",
       "results": "https://norfolksouthern.investorroom.com/financial-reports"
     },
-    "layout": "investorroom"
+    "layout": "investorroom",
+    "feeds": [
+      "https://norfolksouthern.investorroom.com/news?pagetemplate=rss"
+    ]
   },
   "NTRS": {
     "name": "Northern Trust Corporation",
@@ -5524,7 +5675,10 @@
       "events": "https://www.nclhltd.com/investors/news-events/ir-calendar",
       "results": "https://www.nclhltd.com/investors/financial-information/financial-results"
     },
-    "layout": "detail"
+    "layout": "detail",
+    "feeds": [
+      "https://www.nclhltd.com/investors/news-events/press-releases/rss"
+    ]
   },
   "NRG": {
     "name": "NRG Energy, Inc.",
@@ -5616,7 +5770,11 @@
       "events": "https://corporate.oreillyauto.com/events/",
       "results": "https://corporate.oreillyauto.com/quarterly-reports/"
     },
-    "layout": "generic"
+    "layout": "generic",
+    "feeds": [
+      "https://corporate.oreillyauto.com/feed/",
+      "https://corporate.oreillyauto.com/comments/feed/"
+    ]
   },
   "OXY": {
     "name": "Occidental Petroleum Corporatio",
@@ -5649,7 +5807,10 @@
       "events": "https://ir.odfl.com/news-events/ir-calendar",
       "results": "https://ir.odfl.com/financials/financial-results"
     },
-    "layout": "detail"
+    "layout": "detail",
+    "feeds": [
+      "https://ir.odfl.com/news-events/press-releases/rss"
+    ]
   },
   "OMC": {
     "name": "Omnicom Group Inc.",
@@ -5829,7 +5990,10 @@
       "events": "https://investors.parker.com/news-events/ir-calendar",
       "results": "https://investors.parker.com/financial-information/financial-results"
     },
-    "layout": "detail"
+    "layout": "detail",
+    "feeds": [
+      "https://investors.parker.com/news-events/press-releases/rss"
+    ]
   },
   "PAYX": {
     "name": "Paychex, Inc.",
@@ -5846,7 +6010,10 @@
       "events": "https://investor.paychex.com/news-events/ir-calendar",
       "results": "https://investor.paychex.com/financial-information/financial-results"
     },
-    "layout": "detail"
+    "layout": "detail",
+    "feeds": [
+      "https://investor.paychex.com/news-events/press-releases/rss"
+    ]
   },
   "PYPL": {
     "name": "PayPal Holdings, Inc.",
@@ -5985,7 +6152,10 @@
       "events": "https://investor.pnc.com/news-events/events-presentations",
       "results": "https://investor.pnc.com/financial-information/financial-results"
     },
-    "layout": "detail"
+    "layout": "detail",
+    "feeds": [
+      "https://investor.pnc.com/news-events/financial-press-releases/rss"
+    ]
   },
   "POOL": {
     "name": "Pool Corporation",
@@ -5998,7 +6168,10 @@
     "heading": "Investor Relations - POOLCORP",
     "secIssuer": "https://www.sec.gov/edgar/browse/?CIK=0000945841",
     "entrypoints": {},
-    "layout": "generic"
+    "layout": "generic",
+    "feeds": [
+      "https://ir.poolcorp.com/feed/"
+    ]
   },
   "PPG": {
     "name": "PPG Industries, Inc.",
@@ -6035,7 +6208,10 @@
       "events": "https://investors.pplweb.com/events",
       "results": "https://investors.pplweb.com/quarterly-results"
     },
-    "layout": "investorroom"
+    "layout": "investorroom",
+    "feeds": [
+      "https://investors.pplweb.com/investor-news?pagetemplate=rss"
+    ]
   },
   "PFG": {
     "name": "Principal Financial Group Inc",
@@ -6100,7 +6276,11 @@
       "events": "https://ir.prologis.com/news-events/events-presentations",
       "overview": "https://ir.prologis.com/news-events"
     },
-    "layout": "detail"
+    "layout": "detail",
+    "feeds": [
+      "https://ir.prologis.com/news-events/press-releases/rss",
+      "https://ir.prologis.com/rss-news-feed"
+    ]
   },
   "PRU": {
     "name": "Prudential Financial, Inc.",
@@ -6117,7 +6297,11 @@
       "news": "https://investor.prudential.com/news",
       "events": "https://investor.prudential.com/events-and-presentations"
     },
-    "layout": "detail"
+    "layout": "detail",
+    "feeds": [
+      "https://investor.prudential.com/news/rss",
+      "https://investor.prudential.com/rss-news-feed"
+    ]
   },
   "PEG": {
     "name": "Public Service Enterprise Group",
@@ -6203,7 +6387,10 @@
       "events": "https://investors.quantaservices.com/news-events/ir-calendar",
       "results": "https://investors.quantaservices.com/financial-information/financial-results"
     },
-    "layout": "detail"
+    "layout": "detail",
+    "feeds": [
+      "https://investors.quantaservices.com/news-events/press-releases/rss"
+    ]
   },
   "QCOM": {
     "name": "QUALCOMM Incorporated",
@@ -6254,7 +6441,11 @@
       "events": "https://ir.qnityelectronics.com/events-presentations",
       "results": "https://ir.qnityelectronics.com/financial-information/financial-results"
     },
-    "layout": "detail"
+    "layout": "detail",
+    "feeds": [
+      "https://ir.qnityelectronics.com/press-releases/rss",
+      "https://ir.qnityelectronics.com/rss-news-feed"
+    ]
   },
   "RL": {
     "name": "Ralph Lauren Corporation",
@@ -6389,7 +6580,11 @@
       "events": "https://investor.resmed.com/news-events/events-presentations",
       "results": "https://investor.resmed.com/quarterly-earnings"
     },
-    "layout": "detail"
+    "layout": "detail",
+    "feeds": [
+      "https://investor.resmed.com/news-events/press-releases/rss",
+      "https://investor.resmed.com/rss-news-feed"
+    ]
   },
   "RVTY": {
     "name": "Revvity, Inc.",
@@ -6453,7 +6648,11 @@
       "events": "https://www.rollins.com/investors/events-presentations",
       "news": "https://www.rollins.com/investors/press-releases"
     },
-    "layout": "detail"
+    "layout": "detail",
+    "feeds": [
+      "https://www.rollins.com/investors/press-releases/rss",
+      "https://www.rollins.com/rss-news-feed"
+    ]
   },
   "ROP": {
     "name": "Roper Technologies, Inc.",
@@ -6732,7 +6931,11 @@
       "events": "https://investors.solventum.com/news-events/events-presentations",
       "results": "https://investors.solventum.com/financials/quarterly-results"
     },
-    "layout": "detail"
+    "layout": "detail",
+    "feeds": [
+      "https://investors.solventum.com/news-events/press-releases/rss",
+      "https://investors.solventum.com/rss-news-feed"
+    ]
   },
   "SO": {
     "name": "Southern Company (The)",
@@ -6768,7 +6971,10 @@
       "results": "https://investors.southwest.com/financial-results",
       "events": "https://investors.southwest.com/news-events/calendar"
     },
-    "layout": "detail"
+    "layout": "detail",
+    "feeds": [
+      "https://investors.southwest.com/news-events/press-releases/rss"
+    ]
   },
   "SWK": {
     "name": "Stanley Black & Decker, Inc.",
@@ -6830,7 +7036,10 @@
       "news": "https://ir.steeldynamics.com/press-releases/",
       "events": "https://ir.steeldynamics.com/events-presentations/"
     },
-    "layout": "wordpress"
+    "layout": "wordpress",
+    "feeds": [
+      "https://ir.steeldynamics.com/feed/"
+    ]
   },
   "STE": {
     "name": "STERIS plc (Ireland)",
@@ -6899,7 +7108,10 @@
       "events": "https://investors.synchrony.com/news-events/calendar",
       "results": "https://investors.synchrony.com/financial-information/financial-results"
     },
-    "layout": "detail"
+    "layout": "detail",
+    "feeds": [
+      "https://investors.synchrony.com/news-events/financial-news/rss"
+    ]
   },
   "SNPS": {
     "name": "Synopsys, Inc.",
@@ -7072,7 +7284,11 @@
       "events": "https://investors.teradyne.com/news-events/ir-calendar",
       "results": "https://investors.teradyne.com/financial-results"
     },
-    "layout": "detail"
+    "layout": "detail",
+    "feeds": [
+      "https://investors.teradyne.com/news-events/press-releases/rss",
+      "https://investors.teradyne.com/rss-news-feed"
+    ]
   },
   "TSLA": {
     "name": "Tesla, Inc.",
@@ -7404,7 +7620,10 @@
       "events": "https://www.ulta.com/investor/news-events/ir-calendar",
       "results": "https://www.ulta.com/investor/financial-information/financial-results"
     },
-    "layout": "detail"
+    "layout": "detail",
+    "feeds": [
+      "https://www.ulta.com/investor/news-events/press-releases/rss"
+    ]
   },
   "UNP": {
     "name": "Union Pacific Corporation",
@@ -7449,7 +7668,10 @@
       "news": "https://investors.ups.com/news-events",
       "events": "https://investors.ups.com/news-events/ir-calendar"
     },
-    "layout": "detail"
+    "layout": "detail",
+    "feeds": [
+      "https://investors.ups.com/news-events/press-releases/rss"
+    ]
   },
   "URI": {
     "name": "United Rentals, Inc.",
@@ -7566,7 +7788,10 @@
       "events": "https://investors.veralto.com/events-and-presentations",
       "results": "https://investors.veralto.com/quarterly-earnings?cat=10"
     },
-    "layout": "investorroom"
+    "layout": "investorroom",
+    "feeds": [
+      "https://investors.veralto.com/press-releases?pagetemplate=rss"
+    ]
   },
   "VRSN": {
     "name": "VeriSign, Inc.",
@@ -7707,7 +7932,11 @@
       "events": "https://investor.vistracorp.com/news-events/ir-calendar",
       "results": "https://investor.vistracorp.com/financial-information/financial-results"
     },
-    "layout": "detail"
+    "layout": "detail",
+    "feeds": [
+      "https://investor.vistracorp.com/news-events/news-releases/rss",
+      "https://investor.vistracorp.com/rss-news-feed"
+    ]
   },
   "VMRK": {
     "name": "Vivmark Residential",
@@ -7980,7 +8209,10 @@
       "events": "https://investor.weyerhaeuser.com/events-and-presentations",
       "news": "https://investor.weyerhaeuser.com/news-room"
     },
-    "layout": "investorroom"
+    "layout": "investorroom",
+    "feeds": [
+      "https://investor.weyerhaeuser.com/news-room?pagetemplate=rss"
+    ]
   },
   "WSM": {
     "name": "Williams-Sonoma, Inc.",
