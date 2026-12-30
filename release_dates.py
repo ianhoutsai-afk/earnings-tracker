@@ -93,7 +93,12 @@ def resolve(docs, today):
             text,
         ):
             return "uncertain", None
-        event = parse_expected_release(body, today, reject_conflicts=True)
+        try:
+            event = parse_expected_release(
+                body, today, reject_conflicts=True, include_period=True
+            )
+        except ValueError:
+            return "conflict", None
         if event:
             evidence.append(dict(event, sourceUrl=url))
     if not evidence:
@@ -128,7 +133,10 @@ def refresh(rows, mapping, today, get, news=fetch_news, ir=None):
                     yield item[1], news(item[1])
 
         try:
-            state, event = resolve(sources(), today)
+            try:
+                state, event = resolve(sources(), today)
+            except (OSError, ValueError, KeyError, TypeError, html.etree.LxmlError):
+                state, event = "failed", None
             if ir is None or state in ("uncertain", "conflict"):
                 return state, event
             events = [event] if event else []
@@ -159,7 +167,9 @@ def refresh(rows, mapping, today, get, news=fetch_news, ir=None):
     with ThreadPoolExecutor(max_workers=4) as pool:
         for cik, (state, event) in zip(groups, pool.map(inspect, groups)):
             for row in groups[cik]:
-                if row.get("tickerIdentityStatus") in (
+                if (ir or {}).get(row["ticker"], {}).get(
+                    "status"
+                ) == "identity_review" or row.get("tickerIdentityStatus") in (
                     "historical_alias",
                     "unconfirmed",
                 ):

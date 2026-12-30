@@ -43,8 +43,13 @@
     "heading": "Financial Snapshot | Abbott Laboratories",
     "secIssuer": "https://www.sec.gov/edgar/browse/?CIK=0000001800",
     "note": "Financial snapshot under issuer investor site.",
-    "entrypoints": {},
-    "layout": "generic"
+    "entrypoints": {
+      "secondary": "https://abbott.mediaroom.com/"
+    },
+    "layout": "generic",
+    "approvedHosts": [
+      "abbott.mediaroom.com"
+    ]
   },
   "ABBV": {
     "name": "AbbVie Inc.",
@@ -57,9 +62,13 @@
     "heading": "Investor Overview | AbbVie Inc.",
     "secIssuer": "https://www.sec.gov/edgar/browse/?CIK=0001551152",
     "entrypoints": {
-      "news": "https://investors.abbvie.com/news-events/news-releases"
+      "news": "https://investors.abbvie.com/news-events/news-releases",
+      "secondary": "https://news.abbvie.com/news-archive"
     },
-    "layout": "generic"
+    "layout": "generic",
+    "approvedHosts": [
+      "news.abbvie.com"
+    ]
   },
   "ACN": {
     "name": "Accenture plc",
@@ -1456,7 +1465,8 @@
     "heading": "Investor Overview | BXP",
     "secIssuer": "https://www.sec.gov/edgar/browse/?CIK=0001037540",
     "entrypoints": {
-      "news": "https://investors.bxp.com/newsroom/latest-news"
+      "news": "https://investors.bxp.com/newsroom/latest-news",
+      "secondary": "https://investors.bxp.com/events-webcasts"
     },
     "layout": "generic"
   },
@@ -1531,9 +1541,13 @@
     "heading": "Investor Relations | Capital One Financial Corp.",
     "secIssuer": "https://www.sec.gov/edgar/browse/?CIK=0000927628",
     "entrypoints": {
-      "news": "https://investor.capitalone.com/news-releases"
+      "news": "https://investor.capitalone.com/news-releases",
+      "secondary": "https://www.capitalone.com/about/newsroom/"
     },
-    "layout": "generic"
+    "layout": "generic",
+    "approvedHosts": [
+      "www.capitalone.com"
+    ]
   },
   "CAH": {
     "name": "Cardinal Health, Inc.",
@@ -1612,7 +1626,9 @@
     "verification": "official_web_search",
     "heading": "Overview | Casey’s",
     "secIssuer": "https://www.sec.gov/edgar/browse/?CIK=0000726958",
-    "entrypoints": {},
+    "entrypoints": {
+      "secondary": "https://investor.caseys.com/events-presentations"
+    },
     "layout": "generic"
   },
   "CAT": {
@@ -4873,8 +4889,13 @@
     "verification": "official_web_search",
     "heading": "Investor Overview | Lockheed Martin Corp",
     "secIssuer": "https://www.sec.gov/edgar/browse/?CIK=0000936468",
-    "entrypoints": {},
-    "layout": "generic"
+    "entrypoints": {
+      "secondary": "https://news.lockheedmartin.com/"
+    },
+    "layout": "generic",
+    "approvedHosts": [
+      "news.lockheedmartin.com"
+    ]
   },
   "L": {
     "name": "Loews Corporation",
@@ -5925,9 +5946,13 @@
     "heading": "Investors | Packaging Corporation of America",
     "secIssuer": "https://www.sec.gov/edgar/browse/?CIK=0000075677",
     "entrypoints": {
-      "news": "https://ir.packagingcorp.com/news-releases"
+      "news": "https://ir.packagingcorp.com/news-releases",
+      "secondary": "https://packagingcorporationofamerica.gcs-web.com/news-releases"
     },
-    "layout": "generic"
+    "layout": "generic",
+    "approvedHosts": [
+      "packagingcorporationofamerica.gcs-web.com"
+    ]
   },
   "PLTR": {
     "name": "Palantir Technologies Inc.",
@@ -6530,9 +6555,13 @@
     "heading": "Investor Relations | Regeneron Pharmaceuticals Inc.",
     "secIssuer": "https://www.sec.gov/edgar/browse/?CIK=0000872589",
     "entrypoints": {
-      "news": "https://investor.regeneron.com/news/press-releases"
+      "news": "https://investor.regeneron.com/news/press-releases",
+      "secondary": "https://newsroom.regeneron.com/"
     },
-    "layout": "generic"
+    "layout": "generic",
+    "approvedHosts": [
+      "newsroom.regeneron.com"
+    ]
   },
   "RF": {
     "name": "Regions Financial Corporation",
@@ -7804,7 +7833,8 @@
     "heading": "Investor Relations | VeriSign, Inc.",
     "secIssuer": "https://www.sec.gov/edgar/browse/?CIK=0001014473",
     "entrypoints": {
-      "news": "https://investor.verisign.com/events-and-presentations/news-releases"
+      "news": "https://investor.verisign.com/events-and-presentations/news-releases",
+      "secondary": "https://investor.verisign.com/events.cfm"
     },
     "layout": "generic"
   },
@@ -7897,7 +7927,8 @@
     "heading": "Investor Relations | VICI Properties Inc.",
     "secIssuer": "https://www.sec.gov/edgar/browse/?CIK=0001705696",
     "entrypoints": {
-      "news": "https://investors.viciproperties.com/news-events/news-releases"
+      "news": "https://investors.viciproperties.com/news-events/news-releases",
+      "secondary": "https://investors.viciproperties.com/news-events/events"
     },
     "layout": "generic"
   },
