@@ -81,7 +81,15 @@ class Phase4D(TestCase):
         with patch.dict(p.os.environ, {}, clear=True), patch.object(
             p, "paced_sec"
         ) as call, patch.object(p, "save") as store:
-            p.sec()
+            # Don't turn the simulated missing contact into an Actions warning.
+            with patch("builtins.print") as output:
+                p.sec()
+            self.assertTrue(
+                any(
+                    str(c.args[0]).startswith("::warning::")
+                    for c in output.call_args_list
+                )
+            )
             call.assert_not_called()
             self.assertTrue(
                 all(

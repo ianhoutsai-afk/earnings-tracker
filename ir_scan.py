@@ -16,6 +16,7 @@ from lxml import html
 from ir_media import BLOCKED, enrich, feed_items
 from ir_pdf import extract_pdf_text, calendar_text
 from ir_browser import render
+from ir_fallback import recover, readable
 from ir_diagnostics import explain
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
@@ -115,6 +116,15 @@ def download(session, url, out):
             stream=True,
         ) as r:
             out.update(status=str(r.status_code), final=r.url)
+            if r.status_code == 403:
+                # Collect only coarse signals, never denial bodies, cookies or identifiers.
+                out["denial"] = {
+                    "redirected": bool(r.history),
+                    "crossHost": urlsplit(url).hostname != urlsplit(r.url).hostname,
+                    "challenge": r.headers.get("cf-mitigated", "").lower()
+                    == "challenge",
+                    "retryAfterPresent": "Retry-After" in r.headers,
+                }
             if r.status_code == 429:
                 out["retryAt"] = retry_at(r.headers.get("Retry-After"))
             if r.status_code == 304 and prior and r.url == url and validators(prior):
@@ -175,7 +185,14 @@ def download(session, url, out):
                         if link.startswith("https://") and len(link) < 500 and label:
                             out["links"].append([label[:260], link])
                     blocked = BLOCKED.search(out["title"] + " " + out["text"][:180])
-                    if len(out["text"]) < 150 or blocked:
+                    if blocked or re.search(
+                        r"\boops[!,.:\s]+something went wrong\b",
+                        out["text"][:180],
+                        re.I,
+                    ):
+                        out.update(status="unreadable", text="", title="", links=[])
+                        return out
+                    if len(out["text"]) < 150:
                         out["status"] = "unreadable"
                     if (
                         scripts
@@ -236,7 +253,7 @@ def urls_for(v, today):
 
 def crawl(s, today):
     Q4_HOSTS.update(
-        urlsplit(v["ir"]).hostname for v in s.values() if v.get("layout") == "q4"
+        h for v in s.values() if v.get("layout") == "q4" for h in trusted(v)
     )
     run(u for v in s.values() for u in entries(v))
     run(u for v in s.values() for u in indexes(v))
@@ -298,6 +315,11 @@ def scan_sources(registry, reviewed, today, *, extended=True, browser=False):
     extras = (
         enrich(registry, base, today, run, read, render_allowed) if extended else {}
     )
+    fallback = (
+        recover(registry, base, extras, today, run, read, render_allowed)
+        if extended
+        else {}
+    )
     results = {}
     for t, v in registry.items():
         records = {r["url"]: r for r in base[t]}
@@ -311,17 +333,39 @@ def scan_sources(registry, reviewed, today, *, extended=True, browser=False):
         prior = active.get(t)
         if prior:
             records[prior["sourceUrl"]] = read(prior["sourceUrl"])
+        for page in fallback.get(t, []):
+            records.setdefault(
+                page["url"]
+                + (
+                    "#render"
+                    if page.get("kind") == "dynamic" and page["fallback"] == "index"
+                    else ""
+                ),
+                page,
+            )
         hosts = trusted(v)
         if prior:
             hosts.add(urlsplit(prior["sourceUrl"]).hostname)
         available = [
             r
             for r in records.values()
-            if r["status"] == "200" and allowed(r["final"], hosts)
+            if (
+                readable(r)
+                if r.get("fallback")
+                else r["status"] == "200" and allowed(r["final"], hosts)
+            )
         ]
         outcome = dict(
             status="no_match" if available else "unavailable",
             rootStatus=records[v["ir"]]["status"],
+            fallbackPages={
+                r["url"]: r["fallback"] for r in available if r.get("fallback")
+            },
+            fallbackOrigins={
+                r["url"]: r["discoveredVia"]
+                for r in available
+                if r.get("discoveredVia")
+            },
             readable=len(available),
             requested=len(records),
             layout=v.get("layout", "generic"),
@@ -340,7 +384,8 @@ def scan_sources(registry, reviewed, today, *, extended=True, browser=False):
                     },
                     status=(
                         r["status"]
-                        if allowed(r.get("final", r["url"]), hosts)
+                        if (r.get("fallback") and readable(r))
+                        or allowed(r.get("final", r["url"]), hosts)
                         else "redirect"
                     ),
                 )
@@ -356,6 +401,10 @@ def scan_sources(registry, reviewed, today, *, extended=True, browser=False):
             continue
         documents = []
         for r in available:
+            if r.get("fallback") == "index" or (
+                r.get("fallback") and r.get("kind") == "feed"
+            ):
+                continue
             if r.get("kind") == "feed":
                 for text, link in r["links"]:
                     if allowed(link, trusted(v)):
@@ -410,7 +459,11 @@ def scan_sources(registry, reviewed, today, *, extended=True, browser=False):
                     continue
             if event:
                 outcome["candidates"].append(
-                    dict(event, sourceUrl=r["url"], method=r.get("kind", "parsed"))
+                    dict(
+                        event,
+                        sourceUrl=r["url"],
+                        method=(r.get("discoveryMethod", r.get("kind", "parsed"))),
+                    )
                 )
         if outcome["candidates"] and outcome["status"] == "no_match":
             outcome["candidates"] = next_period(outcome["candidates"])
@@ -433,6 +486,7 @@ def scan_sources(registry, reviewed, today, *, extended=True, browser=False):
             for u in stories(page, v, today)
             if u in records
         }
+        planned.update(u for u, r in records.items() if r.get("fallback") == "article")
         explain(outcome, records, documents, planned)
     print("IR outcomes:", Counter(r["status"] for r in results.values()))
     return results

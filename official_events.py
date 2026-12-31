@@ -220,6 +220,18 @@ def parse_expected_release(
         ):
             add(full[0], _session(m[1], ""))
 
+    # Only bind a call date when the very next sentence explicitly ties the
+    # quarterly performance report to that morning. No market session implied.
+    for m in re.finditer(
+        rf"\bconference call with (?:investment )?analysts at \d{{1,2}}:\d{{2}} a\.m\. E[DS]?T on {WEEKDAY}({DAY})\. "
+        rf"The purpose of the call is to provide an update on [^.?!]{{1,60}} results, as reflected in "
+        rf"the company[’']s (?:{QUARTER})(?: and full year)? 20\d\d performance report, to be issued that morning\.",
+        text,
+        re.I,
+    ):
+        if not UNCERTAIN.search(text[max(0, m.start() - 90) : m.end()]):
+            add(m[1])
+
     # Calendar labels must bind directly to the date, not merely share a page.
     for pattern in [
         rf"\b(?:next (?:quarterly )?)?earnings release(?: date)?(?: (?:&|and) conference call)?\s*[:–-]?\s*{WEEKDAY}(?P<day>{DAY})",

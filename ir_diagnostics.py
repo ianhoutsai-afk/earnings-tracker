@@ -18,6 +18,8 @@ def explain(row, records, documents, planned):
     failures = set(row["failures"].values())
     if row["status"] != "no_match" and row["status"] != "unavailable":
         reason = {"conflict": "date_conflict"}.get(row["status"], row["status"])
+    elif not documents and row.get("fallbackPages"):
+        reason = "announcement_unreadable" if planned else "announcement_not_found"
     elif not documents:
         if failures & {"429", "deferred_429", "render_http_429"}:
             reason = "rate_limited"
@@ -55,6 +57,7 @@ def explain(row, records, documents, planned):
         reason = "announcement_not_found"
     row.update(
         reason=reason,
+        denials={u: p["denial"] for u, p in records.items() if p.get("denial")},
         steps=dict(steps),
         pages={k: r["status"] for k, r in records.items()},
     )

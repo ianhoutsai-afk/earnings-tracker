@@ -138,7 +138,13 @@ async def render_all(targets, cache=None):
                         tmp = file.with_suffix(".tmp")
                         tmp.write_bytes(gzip.compress(json.dumps(row).encode()))
                         tmp.replace(file)
-                    await ctx.close()
+                    # Finish routed requests before disposing their API responses.
+                    try:
+                        for tab in ctx.pages:
+                            await tab.close()
+                        await ctx.unroute_all(behavior="wait")
+                    finally:
+                        await ctx.close()
 
         await asyncio.gather(*(one(t, *args) for t, args in targets.items()))
         await browser.close()
