@@ -1,5 +1,6 @@
 """Read-only daily release audit. Store diagnostic snapshots outside the public site."""
 
+import ir_evidence
 import csv
 import json
 import os
@@ -95,6 +96,8 @@ def history():
 
 def ir():
     registry = json.loads(json.dumps(SOURCES))
+    state_file = OUT.parent / "ir-evidence" / "state.json"
+    cached = ir_evidence.restore(state_file, registry, TODAY)
     previous = history()
     if previous:
         save(
@@ -115,14 +118,22 @@ def ir():
         for t, r in REVIEWS.items()
         if t in active
     }
-    for t, r in previous.items():
+    for t, r in {**previous, **cached}.items():
         url = r.get("sourceUrl") or ""
         if allowed(url, trusted(registry[t])):
             active[t] = registry[t]
-            active[t]["entrypoints"]["tracked"] = url
-    reviewed = scan_sources(active, hints, TODAY, browser=True, metrics=timing["reviewed"])
+            active[t].setdefault("entrypoints", {})["tracked"] = url
+    reviewed = scan_sources(
+        active, hints, TODAY, browser=True, metrics=timing["reviewed"]
+    )
     save("timing", pack(timing))
     save("reviewed", pack(reviewed))
+    evidence, state = ir_evidence.reconcile(
+        SOURCES, rows, reviewed, cached, TODAY, combine
+    )
+    save("evidence", pack(evidence))
+    ir_evidence.store(state_file, state)
+    print("IR evidence", Counter(r["status"] for r in evidence.values()))
 
 
 def combine(v, auto, review, secrow, prior=None):

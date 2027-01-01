@@ -13,7 +13,7 @@ from urllib.parse import urljoin, urlsplit, urldefrag
 from datetime import datetime
 from zoneinfo import ZoneInfo
 from lxml import html
-from ir_media import BLOCKED, enrich, feed_items
+from ir_media import BLOCKED, enrich, feed_entries, feed_documents
 from ir_pdf import extract_pdf_text, calendar_text
 from ir_browser import render
 from ir_fallback import recover, readable
@@ -55,6 +55,12 @@ def fetch(url):
     host = urlsplit(url).hostname
     with host_lock(host):
         old = read(url) if path(url).exists() else {}
+        if (
+            old.get("kind") == "feed"
+            and old.get("status") == "200"
+            and "feedEntries" not in old
+        ):
+            old = {}
         if old and (old["status"] not in ("429", "deferred_429") or old.get("retried")):
             return old
         until = blocked_until(host)
@@ -106,6 +112,8 @@ def fetch_once(url):
 def download(session, url, out):
     try:
         prior = previous(path(url))
+        if prior.get("kind") == "feed" and "feedEntries" not in prior:
+            prior = {}
         with session.get(
             url,
             headers={
@@ -158,9 +166,13 @@ def download(session, url, out):
                     r"application/(rss|atom)\+xml", r.headers.get("Content-Type", "")
                 ):
                     out.update(kind="feed", status="feed_unreadable")
-                    items = feed_items(b, r.url)
+                    items = feed_entries(b, r.url)
                     if items:
-                        out.update(status="200", links=items)
+                        out.update(
+                            status="200",
+                            feedEntries=items,
+                            links=[(e["label"], e["url"]) for e in items],
+                        )
                 else:
                     tree = html.fromstring(b)
                     scripts = len(tree.xpath("//script"))
@@ -381,6 +393,7 @@ def scan_sources(
 def evaluate(registry, base, extras, active, extended, today, fallback):
     """Apply the same evidence and conflict rules before and after discovery."""
     from official_events import parse_expected_release
+    from collections import Counter
 
     results = {}
     for t, v in registry.items():
@@ -454,6 +467,15 @@ def evaluate(registry, base, extras, active, extended, today, fallback):
                 for r in records.values()
                 if "kind" in r
             ],
+            feedCoverage={
+                r["url"]: (
+                    dict(Counter(item["kind"] for item in r["feedEntries"]))
+                    if "feedEntries" in r
+                    else {"legacy": len(r["links"])}
+                )
+                for r in available
+                if r.get("kind") == "feed"
+            },
             candidates=[],
         )
         results[t] = outcome
@@ -463,18 +485,17 @@ def evaluate(registry, base, extras, active, extended, today, fallback):
             continue
         documents = []
         for r in available:
-            if r.get("fallback") == "index" or (
-                r.get("fallback") and r.get("kind") == "feed"
-            ):
-                continue
             if r.get("kind") == "feed":
-                for text, link in r["links"]:
-                    if allowed(link, trusted(v)):
-                        documents.append(dict(r, text=text))
-            else:
+                documents.extend(feed_documents(r, v))
+            elif r.get("fallback") != "index":
                 documents.append(r)
+        # Prefer the article URL when the source and inline copy both agree.
+        documents.sort(key=lambda d: "feedUrl" in d)
         for r in documents:
             txt = calendar_text(r["text"]) if r.get("kind") == "pdf" else r["text"]
+            if r.get("kind") == "rss_warning":
+                outcome["status"] = "uncertain"
+                continue
             headline = r.get("title", "")
             if re.search(
                 r"(?i)(postpon|reschedul|cancel|delay).{0,60}(earnings|results)|(earnings|results).{0,60}(postpon|reschedul|cancel|delay)",
@@ -484,7 +505,10 @@ def evaluate(registry, base, extras, active, extended, today, fallback):
                 continue
             # Parse all readable content. Never require an earnings keyword in the page title.
             matched = (
-                prior and r["url"] == prior["sourceUrl"] and prior.get("excerptHash")
+                prior
+                and "feedUrl" not in r
+                and r["url"] == prior["sourceUrl"]
+                and prior.get("excerptHash")
             )
             try:
                 event = parse_expected_release(
@@ -524,7 +548,9 @@ def evaluate(registry, base, extras, active, extended, today, fallback):
                     dict(
                         event,
                         sourceUrl=r["url"],
+                        evidenceHash=hashlib.sha256(txt.encode()).hexdigest(),
                         method=(r.get("discoveryMethod", r.get("kind", "parsed"))),
+                        **({"feedUrl": r["feedUrl"]} if "feedUrl" in r else {}),
                     )
                 )
         if outcome["candidates"] and outcome["status"] == "no_match":

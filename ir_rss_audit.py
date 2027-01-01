@@ -3,6 +3,7 @@
 from collections import Counter
 from ir_fallback import SOURCES, approved, fetch_plans, readable
 from ir_discovery import trusted
+from ir_media import feed_documents
 from ir_scan import Q4_HOSTS, TODAY, read, run
 from official_events import parse_expected_release
 from phase4d import SOURCES as REGISTRY, pack, save
@@ -22,6 +23,7 @@ def audit(registry, today, fetch, lookup):
         events = []
         uncertain = False
         statuses = {}
+        docs = []
         for doc in articles:
             if not readable(doc) or doc.get("kind") == "feed":
                 statuses[doc["url"]] = (
@@ -29,6 +31,12 @@ def audit(registry, today, fetch, lookup):
                 )
                 continue
             statuses[doc["url"]] = "200"
+            docs.append(doc)
+        docs.extend(feed_documents(feed, registry[t]))
+        for doc in docs:
+            if doc.get("kind") == "rss_warning":
+                uncertain = True
+                continue
             try:
                 event = parse_expected_release(
                     doc["text"], today, reject_conflicts=True, include_period=True
@@ -37,12 +45,21 @@ def audit(registry, today, fetch, lookup):
                 uncertain = True
                 continue
             if event:
-                events.append(dict(event, sourceUrl=doc["url"]))
+                events.append(
+                    dict(
+                        event,
+                        sourceUrl=doc["url"],
+                        method="rss_full" if "feedUrl" in doc else "article",
+                    )
+                )
+        if len({e["date"] for e in events}) > 1:
+            uncertain = True
         rows[t] = dict(
             feed=feed["url"],
             status=feed["status"],
             valid=readable(feed),
             denial=feed.get("denial"),
+            entryTypes=dict(Counter(e["kind"] for e in feed.get("feedEntries", []))),
             entries=len(feed["links"]) if readable(feed) else 0,
             articles=statuses,
             candidates=events,

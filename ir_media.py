@@ -13,7 +13,16 @@ BLOCKED = re.compile(
 )
 
 
-def feed_items(body, url):
+ATOM = "http://www.w3.org/2005/Atom"
+CONTENT = "http://purl.org/rss/1.0/modules/content/"
+TRUNCATED = re.compile(
+    r"(?:…|\.{3}|\[\s*…\s*\]|\b(?:read more|continue reading|view (?:the )?full (?:release|article|story))\b)[.\s›»→]*$",
+    re.I,
+)
+
+
+def feed_entries(body, url):
+    """Keep title, summary and explicitly marked inline bodies separate."""
     root = etree.fromstring(
         body, etree.XMLParser(resolve_entities=False, no_network=True)
     )
@@ -25,26 +34,115 @@ def feed_items(body, url):
         return []
     items = []
     for entry in root.xpath("//*[local-name()='item' or local-name()='entry']")[:40]:
-        parts = []
+        title, summaries, bodies = "", [], []
         link = ""
         for child in entry:
             if not isinstance(child.tag, str):
                 continue
-            name = etree.QName(child).localname
+            tag = etree.QName(child)
+            name = tag.localname
+            for unsafe in child.xpath(
+                ".//*[local-name()='script' or local-name()='style']"
+            ):
+                unsafe.getparent().remove(unsafe)
             raw = " ".join(child.itertext()).strip()
             if name == "link" and child.get("rel", "alternate") == "alternate":
                 link = child.get("href") or raw
-            if (
-                name in ("title", "description", "summary", "content", "encoded")
-                and raw
+                continue
+            if not raw or name not in (
+                "title",
+                "description",
+                "summary",
+                "content",
+                "encoded",
             ):
-                fragment = html.fragment_fromstring(raw, create_parent=True)
-                for el in fragment.xpath("//script|//style"):
-                    el.drop_tree()
-                parts.append(" ".join(" ".join(fragment.itertext()).split()))
-        if parts:
-            items.append((". ".join(parts), urldefrag(urljoin(url, link))[0]))
+                continue
+            fragment = html.fragment_fromstring(raw, create_parent=True)
+            for el in fragment.xpath("//script|//style"):
+                el.drop_tree()
+            text = " ".join(" ".join(fragment.itertext()).split())
+            if not text:
+                continue
+            if name == "title":
+                title = text
+            elif (name == "encoded" and tag.namespace == CONTENT) or (
+                name == "content"
+                and tag.namespace == ATOM
+                and child.get("type", "text")
+                in ("html", "text", "xhtml", "text/html", "text/plain")
+                and "src" not in child.attrib
+            ):
+                bodies.append(text)
+            else:
+                summaries.append(text)
+        try:
+            target = urldefrag(urljoin(url, link.strip()))[0]
+        except ValueError:
+            continue
+        body_text = (
+            bodies[0]
+            if len(bodies) == 1
+            and bodies[0] != title
+            and bodies[0] not in summaries
+            and not TRUNCATED.search(bodies[0])
+            else ""
+        )
+        if title or summaries or bodies:
+            items.append(
+                dict(
+                    title=title,
+                    url=target,
+                    linked=bool(link.strip()) and target != url,
+                    summary=" ".join(summaries),
+                    body=body_text,
+                    kind=(
+                        "full"
+                        if body_text
+                        else "summary" if summaries or bodies else "title"
+                    ),
+                    label=". ".join(x for x in [title, *summaries, *bodies] if x),
+                )
+            )
     return items
+
+
+def feed_items(body, url):
+    return [(e["label"], e["url"]) for e in feed_entries(body, url)]
+
+
+def feed_documents(page, issuer):
+    """Only a linked, in-scope body can supply a release date."""
+    hosts = trusted(issuer)
+    if (
+        page["status"] != "200"
+        or not allowed(page["final"], hosts)
+        or not allowed(page["url"], hosts)
+    ):
+        return
+    for entry in page.get("feedEntries", []):
+        if not entry["linked"] or not allowed(entry["url"], hosts):
+            continue
+        headline = entry["title"]
+        warning = headline + " " + entry["summary"]
+        if re.search(
+            "postpon|reschedul|cancel|delay|withdraw", warning, re.I
+        ) and STORY.search(warning):
+            # Negative notices can require review, never establish a positive date.
+            yield dict(
+                url=entry["url"],
+                feedUrl=page["url"],
+                text="",
+                title=headline,
+                kind="rss_warning",
+            )
+        elif entry["kind"] == "full":
+            yield dict(
+                url=entry["url"],
+                feedUrl=page["url"],
+                text=entry["body"],
+                title=headline,
+                kind="rss_full",
+            )
 
 
 def extra_links(page, v, today):
