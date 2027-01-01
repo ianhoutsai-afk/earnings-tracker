@@ -5054,14 +5054,20 @@
   {
     "ticker": "SNDK",
     "name": "Sandisk Corporation",
-    "reportDate": "2027-02-10",
+    "reportDate": "2027-01-28",
     "reportDateSource": "third_party_estimate",
     "reportDateSourceUrl": null,
     "bmo_amc": null,
     "eps": "-",
     "revenue": "-",
     "latestPublishedQuarter": "2027 Q1",
-    "latestPublishedDate": "2026-10-29"
+    "latestPublishedDate": "2026-10-29",
+    "dateChange": {
+      "from": "2027-02-10",
+      "to": "2027-01-28",
+      "seen": "2027-01-01",
+      "wasOfficial": false
+    }
   },
   {
     "ticker": "SBAC",
@@ -5726,14 +5732,20 @@
   {
     "ticker": "UNP",
     "name": "Union Pacific Corporation",
-    "reportDate": "2027-01-26",
+    "reportDate": "2027-01-28",
     "reportDateSource": "third_party_estimate",
     "reportDateSourceUrl": null,
     "bmo_amc": null,
     "eps": "-",
     "revenue": "-",
     "latestPublishedQuarter": "2026 Q3",
-    "latestPublishedDate": "2026-10-22"
+    "latestPublishedDate": "2026-10-22",
+    "dateChange": {
+      "from": "2027-01-26",
+      "to": "2027-01-28",
+      "seen": "2027-01-01",
+      "wasOfficial": false
+    }
   },
   {
     "ticker": "UAL",
