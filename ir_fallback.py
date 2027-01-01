@@ -1,4 +1,4 @@
-"""Use independently reviewed company newsrooms only after primary IR access fails."""
+"""Use independently reviewed company newsrooms when primary IR evidence is missing."""
 
 import json
 import re
@@ -108,10 +108,13 @@ def recover(registry, base, extras, today, run, read, render=None):
         if not urls:
             continue
         records = base[t] + extras.get(t, [])
-        if any(p["status"] == "403" for p in records) and not any(
-            p["status"] == "200" and allowed(p["final"], trusted(v)) for p in records
+        if any(
+            p["status"] in ("429", "deferred_429", "render_http_429")
+            or p.get("limited")
+            for p in records
         ):
-            plans[t] = urls
+            continue
+        plans[t] = urls
     return fetch_plans(registry, plans, base, extras, today, run, read, render)
 
 
@@ -172,7 +175,8 @@ def fetch_plans(registry, plans, base, extras, today, run, read, render=None):
     for t, pages in recovered.items():
         matches = {}
         attempted = {r["url"] for r in base[t] + extras.get(t, [])}
-        for p in pages:
+        # Reserve article slots for issuer RSS before unrelated older stories.
+        for p in sorted(pages, key=lambda page: page.get("kind") != "feed"):
             if not readable(p):
                 continue
             v = dict(ir=p["url"], approvedHosts=list(hosts_for(p["url"])))

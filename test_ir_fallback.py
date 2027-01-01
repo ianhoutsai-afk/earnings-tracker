@@ -64,7 +64,10 @@ class Fallback(TestCase):
     def test_no_request_for_success_or_rate_limit(self):
         for root in [
             dict(DENIED, status="429"),
-            dict(DENIED, status="200", final=HOME),
+            dict(DENIED, status="200", final=HOME, text=NOTICE),
+            dict(
+                DENIED, status="200", final=HOME, text="Earnings release was postponed."
+            ),
         ]:
             self.assertEqual(self.scan(root=root)[1], [])
 
@@ -242,3 +245,89 @@ class Fallback(TestCase):
                 "X", {ARTICLE: NEWS}, shell, lambda jobs: {"X": STORY}
             )
             self.assertEqual(pages[ARTICLE]["text"], NOTICE)
+
+    def test_readable_landing_without_date_uses_fallback(self):
+        row, calls = self.scan(root=dict(DENIED, status="200", final=HOME))
+        self.assertEqual(calls, [NEWS, ARTICLE])
+        self.assertEqual(row["rootStatus"], "200")
+        self.assertEqual(row["status"], "confirmed")
+
+    def test_rss_after_readable_primary_and_no_duplicate_requests(self):
+        feed = HOME + "/rss"
+        story = HOME + "/to-report-earnings"
+        entry = dict(cik="1", primary=HOME, newsrooms={}, feed=feed)
+        root = dict(DENIED, status="200", final=HOME, text="Investor overview")
+        pages = {
+            feed: dict(
+                ENTRY,
+                kind="feed",
+                url=feed,
+                final=feed,
+                links=[("To report earnings", story)],
+            ),
+            story: dict(STORY, url=story, final=story),
+        }
+        calls = []
+        with patch.dict(SOURCES, {"X": entry}), patch("ir_scan.crawl"), patch(
+            "ir_scan.pages", return_value=[root]
+        ), patch("ir_scan.run", side_effect=calls.extend), patch(
+            "ir_scan.read", side_effect=pages.__getitem__
+        ):
+            result = ir_scan.scan_sources({"X": V}, {}, DAY)["X"]
+        self.assertEqual(calls, [feed, story])
+        self.assertEqual(result["candidates"][0]["method"], "rss")
+        self.assertEqual(result["fallbackOrigins"], {story: feed})
+
+    def test_no_extra_traffic_during_partial_rate_limit(self):
+        from ir_fallback import recover
+
+        root = dict(DENIED, status="200", final=HOME)
+        blocked = dict(DENIED, url=HOME + "/events", status="429")
+        entry = dict(cik="1", primary=HOME, newsrooms={NEWS: HOME})
+        with patch.dict(SOURCES, {"X": entry}):
+            result = recover(
+                {"X": V}, {"X": [root]}, {"X": [blocked]}, DAY, self.fail, self.fail
+            )
+        self.assertEqual(result, {})
+
+    def test_rss_audit_distinguishes_readable_feed_and_denied_article(self):
+        from ir_rss_audit import audit
+
+        feed = HOME + "/rss"
+        article = HOME + "/to-report-earnings"
+        entry = dict(cik="1", primary=HOME, newsrooms={}, feed=feed)
+        pages = {
+            feed: dict(
+                ENTRY,
+                kind="feed",
+                url=feed,
+                final=feed,
+                links=[(NOTICE, article), ("To report earnings", article)],
+            ),
+            article: dict(DENIED, url=article),
+        }
+        with patch.dict(SOURCES, {"X": entry}, clear=True):
+            row = audit({"X": V}, DAY, list, pages.__getitem__)["X"]
+        self.assertTrue(row["valid"])
+        self.assertEqual(row["articles"], {article: "403"})
+        self.assertFalse(row["candidates"])
+
+    def test_rss_audit_excludes_redirect_and_wrong_issuer(self):
+        from ir_rss_audit import audit
+
+        feed = HOME + "/rss"
+        entry = dict(cik="1", primary=HOME, newsrooms={}, feed=feed)
+        pages = {
+            feed: dict(
+                ENTRY,
+                kind="feed",
+                url=feed,
+                final=NEWS,
+                links=[("To report earnings", HOME + "/article")],
+            )
+        }
+        with patch.dict(SOURCES, {"X": entry, "Y": entry}, clear=True):
+            rows = audit({"X": V, "Y": dict(V, cik="2")}, DAY, list, pages.__getitem__)
+        self.assertEqual(set(rows), {"X"})
+        self.assertFalse(rows["X"]["valid"])
+        self.assertFalse(rows["X"]["articles"])

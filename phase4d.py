@@ -101,7 +101,8 @@ def ir():
             "previous",
             dict(day=max(r["observedOn"] for r in previous.values()), rows=previous),
         )
-    rows = scan_sources(registry, {}, TODAY, browser=True)
+    timing = {"automatic": {}, "reviewed": {}}
+    rows = scan_sources(registry, {}, TODAY, browser=True, metrics=timing["automatic"])
     save("automatic", pack(rows))
     active = {
         t: registry[t]
@@ -119,7 +120,8 @@ def ir():
         if allowed(url, trusted(registry[t])):
             active[t] = registry[t]
             active[t]["entrypoints"]["tracked"] = url
-    reviewed = scan_sources(active, hints, TODAY, browser=True)
+    reviewed = scan_sources(active, hints, TODAY, browser=True, metrics=timing["reviewed"])
+    save("timing", pack(timing))
     save("reviewed", pack(reviewed))
 
 

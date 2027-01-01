@@ -33,5 +33,6 @@ jobs:
           path: |
             .sec_cache/phase4d/automatic.json
             .sec_cache/phase4d/reviewed.json
+            .sec_cache/phase4d/timing.json
           if-no-files-found: error
           retention-days: 7

@@ -603,6 +603,14 @@
     "newsrooms": {},
     "feed": "https://investors.f5.com/rss/pressrelease.aspx"
   },
+  "FIS": {
+    "cik": "0001136893",
+    "primary": "https://www.investor.fisglobal.com",
+    "newsrooms": {
+      "https://www.fisglobal.com/about-us/media-room/press-release": "https://www.fisglobal.com/about-us/media-room"
+    },
+    "dynamic": "https://www.fisglobal.com/about-us/media-room/press-release"
+  },
   "FITB": {
     "cik": "0000035527",
     "primary": "https://ir.53.com",
@@ -672,6 +680,13 @@
       "https://www.prnewswire.com/news/w.w.-grainger%2C-inc./": "https://invest.grainger.com/investor-news/news-details/2026/GRAINGER-REPORTS-RESULTS-FOR-THE-SECOND-QUARTER-2026/default.aspx"
     },
     "feed": "https://invest.grainger.com/rss/pressrelease.aspx"
+  },
+  "HAL": {
+    "cik": "0000045012",
+    "primary": "https://ir.halliburton.com",
+    "newsrooms": {
+      "https://www.halliburton.com/en/about-us/press-release": "https://www.halliburton.com/"
+    }
   },
   "HCA": {
     "cik": "0000860730",
@@ -825,6 +840,13 @@
     "primary": "https://ir.loews.com",
     "newsrooms": {},
     "feed": "https://loews.com/rss/pressrelease.aspx"
+  },
+  "LDOS": {
+    "cik": "0001336920",
+    "primary": "https://investors.leidos.com",
+    "newsrooms": {
+      "https://www.leidos.com/insights/news-releases": "https://www.leidos.com/newsroom"
+    }
   },
   "LH": {
     "cik": "0000920148",

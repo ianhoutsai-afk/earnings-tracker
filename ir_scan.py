@@ -277,11 +277,13 @@ def next_period(events):
     return [e for e in events if e["date"] == min(periods)]
 
 
-def scan_sources(registry, reviewed, today, *, extended=True, browser=False):
+def scan_sources(
+    registry, reviewed, today, *, extended=True, browser=False, metrics=None
+):
     """Collect IR evidence separately from SEC checks. Skip stale ticker aliases."""
-    from official_events import parse_expected_release
     from collections import Counter
 
+    started = time.monotonic()
     crawl(registry, today)
     active = {
         t: r
@@ -315,11 +317,71 @@ def scan_sources(registry, reviewed, today, *, extended=True, browser=False):
     extras = (
         enrich(registry, base, today, run, read, render_allowed) if extended else {}
     )
-    fallback = (
-        recover(registry, base, extras, today, run, read, render_allowed)
-        if extended
-        else {}
-    )
+    results = evaluate(registry, base, extras, active, extended, today, {})
+    primary_done = time.monotonic()
+    if extended:
+        # A readable IR landing page may have no announcement links at all.
+        # Preserve explicit results, conflicts, withdrawals and rate limits.
+        eligible = {
+            t: registry[t]
+            for t, row in results.items()
+            if row["status"] == "no_match" or row["reason"] == "access_denied"
+        }
+
+        def measure_batch(urls):
+            batch = set(urls)
+            metrics["batches"].append(
+                {
+                    "urls": len(batch),
+                    "alreadyCached": sum(path(u).exists() for u in batch),
+                }
+            )
+            run(batch)
+
+        if metrics is not None:
+            metrics["batches"] = []
+        fallback = recover(
+            eligible,
+            base,
+            extras,
+            today,
+            run if metrics is None else measure_batch,
+            read,
+            render_allowed,
+        )
+        fetched = time.monotonic()
+        if fallback:
+            results.update(
+                evaluate(
+                    {t: registry[t] for t in fallback},
+                    base,
+                    extras,
+                    active,
+                    extended,
+                    today,
+                    fallback,
+                )
+            )
+        if metrics is not None:
+            finished = time.monotonic()
+            metrics.update(
+                primarySeconds=round(primary_done - started, 3),
+                fallbackSeconds=round(finished - primary_done, 3),
+                fallbackFetchSeconds=round(fetched - primary_done, 3),
+                fallbackTickers=len(fallback),
+                fallbackAfterReadable=sum(
+                    results[t]["rootStatus"] == "200" for t in fallback
+                ),
+            )
+            print("IR timing", metrics, flush=True)
+    print("IR outcomes:", Counter(r["status"] for r in results.values()))
+    return results
+
+
+def evaluate(registry, base, extras, active, extended, today, fallback):
+    """Apply the same evidence and conflict rules before and after discovery."""
+    from official_events import parse_expected_release
+
     results = {}
     for t, v in registry.items():
         records = {r["url"]: r for r in base[t]}
@@ -488,7 +550,6 @@ def scan_sources(registry, reviewed, today, *, extended=True, browser=False):
         }
         planned.update(u for u, r in records.items() if r.get("fallback") == "article")
         explain(outcome, records, documents, planned)
-    print("IR outcomes:", Counter(r["status"] for r in results.values()))
     return results
 
 
