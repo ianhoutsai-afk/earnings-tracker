@@ -331,3 +331,87 @@ class Fallback(TestCase):
         self.assertEqual(set(rows), {"X"})
         self.assertFalse(rows["X"]["valid"])
         self.assertFalse(rows["X"]["articles"])
+
+
+class PublisherRecovery(TestCase):
+    profile = "https://www.prnewswire.com/news/example/"
+    article = "https://www.prnewswire.com/news-releases/quarterly-earnings-1.html"
+
+    def scan(
+        self,
+        *,
+        title="Example",
+        byline="Example",
+        release=NOTICE,
+        root=DENIED,
+        posted="Dec 18, 2026",
+    ):
+        index = dict(
+            ENTRY,
+            url=self.profile,
+            final=self.profile,
+            title=title + " News and Press Releases | PR Newswire",
+            links=[(posted + ", 10:00 ET Earnings", self.article)],
+        )
+        story = dict(
+            STORY,
+            url=self.article,
+            final=self.article,
+            links=[(byline, self.profile)],
+            text=f"News provided by {byline} Dec 18, 2026, 10:00 ET {release}",
+        )
+        entry = dict(
+            cik="1",
+            primary=HOME,
+            newsrooms={self.profile: self.article},
+            publisherName="Example",
+        )
+        docs = {self.profile: index, self.article: story}
+        with patch.dict(SOURCES, {"X": entry}), patch("ir_scan.crawl"), patch(
+            "ir_scan.pages", return_value=[root]
+        ), patch("ir_scan.run"), patch("ir_scan.read", side_effect=docs.__getitem__):
+            return ir_scan.scan_sources({"X": V}, {}, DAY)["X"]
+
+    def test_release_and_later_call(self):
+        release = (
+            "We will discuss financial results on January 20, 2027. "
+            "We will issue fourth-quarter financial results and forward outlook "
+            "after the market closes on Tuesday, January 19, 2027."
+        )
+        for root in (
+            DENIED,
+            dict(DENIED, status="ConnectionError"),
+            dict(DENIED, status="200", final="https://elsewhere.invalid/"),
+        ):
+            row = self.scan(root=root, release=release)
+            self.assertEqual(row["status"], "confirmed")
+            (event,) = row["candidates"]
+            self.assertEqual(
+                (event["date"], event["bmo_amc"], event["method"]),
+                ("2027-01-19", "AMC", "prnewswire"),
+            )
+
+    def test_reject_wrong_profile_or_author_and_related_stories(self):
+        for opts in (
+            dict(title="Other"),
+            dict(byline="Other"),
+            dict(release="Other. More Releases From This Source " + NOTICE),
+            dict(release="Other. Also from this source " + NOTICE),
+        ):
+            self.assertFalse(self.scan(**opts)["candidates"])
+        for posted in ("May 01, 2026", "Jan 01, 2027", "undated"):
+            self.assertEqual(self.scan(posted=posted)["status"], "unavailable")
+
+    def test_publisher_link_limits(self):
+        from ir_fallback import publisher_links
+
+        urls = [self.article.replace("-1.", f"-{n}.") for n in (1, 2, 3)]
+        page = dict(
+            links=[(f"Dec {n:02}, 2026, Earnings", u) for n, u in enumerate(urls, 1)]
+            + [
+                ("Dec 29, 2026, Earnings", ARTICLE),
+                ("Dec 29, 2026, Earnings", self.profile),
+                ("Dec 03, 2026, Earnings", urls[2]),
+            ]
+        )
+        self.assertEqual(publisher_links(page, DAY), [urls[2], urls[1]])

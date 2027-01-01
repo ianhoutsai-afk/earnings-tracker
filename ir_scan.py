@@ -337,7 +337,8 @@ def scan_sources(
         eligible = {
             t: registry[t]
             for t, row in results.items()
-            if row["status"] == "no_match" or row["reason"] == "access_denied"
+            if row["status"] == "no_match"
+            or row["reason"] in ("access_denied", "redirect", "connection_failed")
         }
 
         def measure_batch(urls):

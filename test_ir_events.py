@@ -6,6 +6,21 @@ DAY = date(2026, 12, 19)
 
 
 class InvestorEventTests(TestCase):
+    def test_two_time_zones_before_release_date(self):
+        text = (
+            "We will release fourth quarter 2026 earnings at approximately "
+            "6:00 a.m. Central time (7:00 a.m. Eastern time)"
+        )
+        event = parse_expected_release(text + " on Thursday, January 28, 2027.", DAY)
+        self.assertEqual(event["date"], "2027-01-28")
+        self.assertIsNone(event["bmo_amc"])
+        self.assertIsNone(
+            parse_expected_release(text + ". We meet on January 28, 2027.", DAY)
+        )
+        self.assertIsNone(
+            parse_expected_release(text + " with a webcast on January 28, 2027.", DAY)
+        )
+
     def test_dates_bound_to_release_not_quarter_end_or_call(self):
         for text, day, session in [
             (

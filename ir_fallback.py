@@ -1,5 +1,6 @@
 """Use independently reviewed company newsrooms when primary IR evidence is missing."""
 
+from datetime import datetime
 import json
 import re
 from pathlib import Path
@@ -47,13 +48,36 @@ def index_key(url):
     return parts.hostname, parts.path.rstrip("/")
 
 
-def publisher_article(page, profile):
+def publisher_links(page, today):
+    """Only dated releases on the issuer profile, never generic site navigation."""
+    matches = []
+    for label, url in page["links"]:
+        if not re.fullmatch(
+            r"https://www\.prnewswire\.com/news-releases/[\w%-]+\.html", url
+        ):
+            continue
+        try:
+            posted = datetime.strptime(label[:12], "%b %d, %Y").date()
+        except ValueError:
+            continue
+        if not 0 <= (today - posted).days <= 120:
+            continue
+        headline = urlsplit(url).path.rsplit("/", 1)[-1].replace("-", " ")
+        if STORY.search(headline) or STORY.search(label[:135]):
+            matches.append((posted, url))
+    # Preserve publisher order for same-day corrections.
+    matches.sort(key=lambda item: item[0], reverse=True)
+    return list(dict.fromkeys(url for _, url in matches))[:2]
+
+
+def publisher_article(page, profile, expected_name=None):
     """Require an exact provider backlink and the matching PR Newswire byline."""
-    if not readable(page):
+    if not readable(page) or page["final"] != page["url"]:
         return False
     return any(
         link == profile
         and name
+        and (not expected_name or name == expected_name)
         and re.search(
             r"News provided by " + re.escape(name) + r" [A-Z][a-z]{2} \d{1,2}, \d{4},",
             page["text"],
@@ -153,6 +177,17 @@ def fetch_plans(registry, plans, base, extras, today, run, read, render=None):
                 jobs[t] = (u, hosts_for(u))
                 # The static shell alone cannot establish a working index.
                 p["status"] = "unreadable"
+            name = SOURCES[t].get("publisherName")
+            if name and urlsplit(u).hostname == "www.prnewswire.com" and readable(p):
+                if (
+                    p.get("title", "").strip()
+                    != f"{name} News and Press Releases | PR Newswire"
+                ):
+                    p["status"] = "publisher_mismatch"
+                else:
+                    p["releaseLinks"] = publisher_links(p, today)
+                    if not p["releaseLinks"]:
+                        p["status"] = "no_recent_releases"
             pages.append(p)
     if jobs and render:
         for t, page in render(jobs).items():
@@ -182,7 +217,7 @@ def fetch_plans(registry, plans, base, extras, today, run, read, render=None):
             v = dict(ir=p["url"], approvedHosts=list(hosts_for(p["url"])))
             if p.get("kind") == "feed":
                 v["approvedHosts"] = list(trusted(registry[t]))
-            links = stories(p, v, today)
+            links = p.get("releaseLinks") or stories(p, v, today)
             if p.get("kind") == "feed":
                 links.extend(
                     url
@@ -203,7 +238,7 @@ def fetch_plans(registry, plans, base, extras, today, run, read, render=None):
             if (
                 urlsplit(origin).hostname == "www.prnewswire.com"
                 and p["status"] == "200"
-                and not publisher_article(p, origin)
+                and not publisher_article(p, origin, SOURCES[t].get("publisherName"))
             ):
                 recovered[t].append(
                     dict(p, status="publisher_mismatch", fallback="article")
@@ -221,7 +256,7 @@ def fetch_plans(registry, plans, base, extras, today, run, read, render=None):
                     continue
             # Never attribute dates in a related-story carousel to the current article.
             text = re.split(
-                r"\b(?:related (?:news|articles|press releases|stories)|more from the newsroom|share news release)\b",
+                r"\b(?:related (?:news|articles|press releases|stories)|more from the newsroom|also from this source|more releases from this source|share news release)\b",
                 p.get("text", ""),
                 maxsplit=1,
                 flags=re.I,

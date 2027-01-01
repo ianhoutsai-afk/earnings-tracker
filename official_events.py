@@ -143,9 +143,15 @@ def parse_expected_release(
             prefix,
         ):
             continue
+        # A clock abbreviation followed by a US time zone is not a sentence end.
+        boundary_text = re.sub(
+            r"(?i)\b(\d{1,2}:\d{2}) ([ap])\.m\.(?= (?:Eastern|Central|Mountain|Pacific) time\b)",
+            r"\1 \2m",
+            before.replace("U.S.", "US"),
+        )
         if UNCERTAIN.search(before) or re.search(
             r"conference|call\b|webcast|meeting|clinical|dividend|trial|preliminary|discuss|\b(?:period|year|quarter) end|[!?]|\.\s+(?-i:[A-Z])",
-            before.replace("U.S.", "US"),
+            boundary_text,
             re.I,
         ):
             continue

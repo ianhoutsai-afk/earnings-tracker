@@ -35,7 +35,7 @@ jobs:
           key: ir-proof-v1-${{ github.ref_name }}-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
             ir-proof-v1-${{ github.ref_name }}-
-      - name: Verify restored evidence and expiry on isolated copies
+      - name: Verify restored evidence before expanded issuer fallback audit
         env:
           MATCHED_KEY: ${{ steps.prior.outputs.cache-matched-key }}
         run: python ir_cache_audit.py before
