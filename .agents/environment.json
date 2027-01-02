@@ -1,0 +1,3 @@
+{
+  "install": "python3 -m pip install --no-input -r requirements.txt && npx --yes tailwindcss@3.4.19 --help >/dev/null"
+}
