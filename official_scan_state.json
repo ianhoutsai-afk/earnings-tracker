@@ -1,11 +1,11 @@
 {
   "companies": 516,
-  "issuersChecked": 41,
-  "issuerTargets": 41,
+  "issuersChecked": 500,
+  "issuerTargets": 500,
   "deferredCompanies": 0,
   "newRecords": 0,
-  "sourceFailures": 0,
-  "checkedAt": "2027-01-02T07:58:44.970339Z",
+  "sourceFailures": 1,
+  "checkedAt": "2027-01-02T08:56:01.723821Z",
   "officialQuarters": 2580,
   "storedQuarters": 2580,
   "completeMetricQuarters": 2562,
@@ -14,12 +14,12 @@
   "pendingCompanies": 14,
   "reviewedGapCompanies": 6,
   "partialParseCompanies": 496,
-  "sourceFailedCompanies": 1,
-  "sourceHealthy": true,
+  "sourceFailedCompanies": 2,
+  "sourceHealthy": false,
   "historyComplete": true,
   "metricsComplete": false,
   "dataComplete": false,
   "healthy": false,
   "dataStatus": "incomplete",
-  "unchangedIssuers": 41
+  "unchangedIssuers": 369
 }
